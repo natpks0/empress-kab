@@ -1,0 +1,400 @@
+<!doctype html><html lang=th><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EMPRESS KAB • ตราหงส์กลางเพลิง</title>
+<link rel="preload" href="insignia.webp" as="image"><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse,#6c232e,#14070d 75%);color:#ffdf9e;font:16px 'Noto Serif Thai',serif}main{max-width:480px;margin:auto;min-height:100dvh;background:linear-gradient(#471622,#230911);box-shadow:0 0 55px #100007;container-type:inline-size;display:flex;flex-direction:column}header{aspect-ratio:8/1}aside,footer,nav{display:flex;justify-content:space-evenly;align-items:center;background:#331115;border-block:1px solid #cb9154;padding:6px 0;font-size:clamp(12px,calc(var(--unit) * 3.5),17px)}section{flex:1;text-align:center}figure{margin:0;position:relative;background-repeat:no-repeat;box-shadow:inset 0 -18px 15px -10px #340b16}figure b{position:absolute;top:3%;right:2%;background:#320910ed;border:1px solid #daae66;padding:4px 12px;border-radius:25px;font-size:13px}article{background:linear-gradient(115deg,#ffdcbb,#fff2d8,#f6c2ac);color:#401122;border:4px double #ba813e;border-radius:22px;text-align:left;margin:-10px 4% 10px;padding:13px 5%;position:relative;line-height:1.5}strong{display:block;color:#941937}button,select{cursor:pointer;color:#ffebbd;font:inherit;background:linear-gradient(#932839,#55091d);border:1px solid #ffc674;border-radius:18px;box-shadow:inset 0 0 4px #f8bd72,0 3px 6px #17040a;padding:8px}section>button{display:block;width:89%;margin:8px auto;min-height:43px}section>button:nth-of-type(2){background:linear-gradient(#925578,#532041)}section>button:nth-of-type(3){background:linear-gradient(#a36440,#642f22)}button:hover,.on{filter:brightness(1.3);box-shadow:0 0 9px #ff904e}button:disabled{opacity:.55;cursor:default}nav{position:sticky;bottom:0;z-index:2;padding-bottom:max(7px,env(safe-area-inset-bottom))}nav button{background:none;border:none;box-shadow:none;width:16.5%;font-size:calc(var(--unit) * 3);padding:2px 0;white-space:nowrap}i{display:block;margin:auto;background-repeat:no-repeat}nav i{width:calc(var(--unit) * 9);height:calc(var(--unit) * 5.7)}h3{margin:10px}div{display:flex;align-items:center;text-align:left;gap:8px;margin:6px 3%;background:#551924;border:1px solid #ab7446;border-radius:16px;padding:6px;font-size:14px}div i{width:calc(var(--unit) * 15);height:calc(var(--unit) * 15);border-radius:50%;border:1px solid gold;margin:0}span{flex:1}small{color:#ffabcd;display:block}footer{margin-top:12px}dialog{width:min(88%,380px);background:#42101c;color:wheat;border:4px double #ffc579;border-radius:20px;text-align:center}dialog::backdrop{background:#14010bb8}dialog button{margin:5px}option{background:#411}
+</style><link rel="stylesheet" href="palace.css">
+<main><header></header><aside></aside><button hidden id="clock" onclick="calendar()"></button><section></section><footer></footer><nav></nav></main><dialog></dialog>
+<script src="english.js"></script>
+<script src="profiles.js"></script>
+<script src="prologue50.js"></script>
+<script src="tour51.js"></script>
+<script src="case52.js"></script>
+<script src="quests53.js"></script>
+<script src="living54.js"></script>
+<script src="dialogue55.js"></script>
+<script src="court56.js"></script>
+<script src="resume57.js"></script>
+<script src="dowager58.js"></script>
+<script src="rumors59.js"></script><script src="houses67.js"></script><script src="pact70.js"></script><script src="spy72.js"></script><script src="heart73.js"></script>
+<script src="week61.js"></script>
+<script src="calendar.js"></script>
+<script src="grounds.js"></script>
+<script src="effects.js"></script>
+<script src="courtUI.js"></script>
+<script src="dynasty.js"></script><script src="care74.js"></script><script src="seal75.js"></script><script src="succession85.js"></script><script src="cinema80.js"></script><script src="jade86.js"></script><script src="rites81.js"></script><script src="styles82.js"></script><script src="bond83.js"></script><script src="paths84.js"></script><script src="final91.js"></script><script src="ends87.js"></script><script src="destiny88.js"></script>
+<script src="rivals.js"></script>
+<script src="festivals.js"></script>
+<script src="garden.js"></script>
+<script src="market.js"></script>
+<script src="auction.js"></script>
+<script src="clans.js"></script>
+<script src="estate36.js"></script>
+<script src="banquet.js"></script>
+<script src="moon40.js"></script>
+<script src="inner41.js"></script>
+<script src="outside42.js"></script>
+<script src="town43.js"></script>
+<script src="business44.js"></script>
+<script src="routes46.js"></script>
+<script src="transfer47.js"></script>
+<script src="honors48.js"></script>
+<script>
+const $=q=>document.querySelector(q),key='empress.phoenix.demo1',fresh=()=>({n:0,g:180,r:52,o:60,a:[38,20,44,63,35,30],v:[],m:[],c:[],e:0}),names=['พระสนมเหลียน','พระสนมเหมย','พระสนมชิง','สาวใช้ชิง','องค์ชายเหิง','เสนาบดีจ้าว'],places=['สวนหลวง','ศาลาจันทร์','อาราม','โถงเลี้ยงรับรอง','ห้องทรงอักษร','งานบุปผา'],titles=['เนื้อเรื่อง','สัมพันธ์','ราชกิจ','เดินทาง','ของขวัญ','ตั้งค่า']
+let s=fresh(),page=8,persist=true,hasSave=false
+loadSlots()
+const story=[
+['พระสนมเหลียน','เงินบรรณาการหายไปสามหีบ แต่ใบเบิกกลับมีตราหงส์ของพระองค์ จะให้หม่อมฉันเปิดบัญชีต่อหน้าขุนนางหรือไม่เพคะ','เปิดบัญชีต่อหน้าทุกคน','ให้สาวใช้ชิงตามคนส่งของ','ขอดูใบเบิกตามลำพัง'],
+['สาวใช้ชิง','คนส่งของทิ้งด้ายแดงไว้ที่ประตูคลัง หม่อมฉันจำปมนี้ได้ เป็นปมที่ใช้ผูกยาขององค์ชายเพคะ','เชิญองค์ชายมาให้การ','ตามหาหมอหลวงอย่างลับ ๆ','ให้เหลียนตรวจห่อยา'],
+['องค์ชายเหิง','ข้าใช้หีบหลวงขนยาฝ่าน้ำท่วม แต่ตอนเปิดหีบที่หมู่บ้าน กลับพบเพียงก้อนหิน','ให้ชาวบ้านเข้าเฝ้า','ส่งคนคุ้มกันพยาน','ตรวจเส้นทางเรือ'],
+['เสนาบดีจ้าว','พยานอ้างว่าเห็นเรือบ้านกระหม่อม แต่เรือถูกขายไปนานแล้ว บัญชีซื้อขายอยู่ที่ท่านเหลียน','ขอหลักฐานจากจ้าว','ตรวจทะเบียนท่าเรือ','เจรจากับเหลียน'],
+['พระสนมเหลียน','ผู้ซื้อเรือใช้ชื่อหม่อมฉันจริง ลองส่องใบเบิกกับแสงเทียนดูสิเพคะ ปีกหงส์หันผิดข้าง','เปิดโปงตราปลอมทันที','วางกับดักที่คลัง','ให้เหลียนล่อผู้ซื้อเรือ'],
+['สาวใช้ชิง','จับนายคลังพร้อมแม่พิมพ์ได้แล้วเพคะ แต่เขาบอกว่าซ่อนเงินไว้เพื่อไถ่ตัวลูกสาวที่ถูกจับไป','ส่งคดีให้ศาลหลวง','ช่วยตัวประกันก่อน','แลกคำสารภาพกับการลดโทษ']]
+const btn=(t,f,d=false)=>'<button '+(d?'disabled':'')+' onclick="'+f+'">'+t+'</button>',box=(t,b)=>'<article><strong>'+t+'</strong>'+b+'</article>',hero=(id,t='')=>'<figure style="'+hallStyle(id)+'">'+(t?'<b>'+t+'</b>':'')+'</figure>',dlg=$('dialog')
+function pop(t,b,more=''){dlg.innerHTML='<h3>'+t+'</h3><p>'+b+'</p>'+more+btn('ปิด','dlg.close()');localize(dlg);if(timeNote){dlg.insertAdjacentHTML('beforeend','<small class="changeTime">'+timeNote+'</small>');timeNote=''}dlg.showModal()}
+function reset(){pop('เริ่มรัชกาลใหม่ · '+caption(slot),'เริ่มใหม่จะเขียนทับเซฟปัจจุบัน รวมถึงของตกแต่ง ชุด และความสัมพันธ์ ภารกิจเริ่มใหม่ แต่ภาพและตอนจบสะสมยังอยู่ ต้องการเริ่มใหม่หรือไม่',btn('ยืนยัน','begin()'));dlg.querySelector?.('button:last-child').focus()}
+function go(p,restore=null){if(p===27){townStart();bizInit()}if(p===26){if(s.outside?.at==null)return;townStart()}if(p===25)district=s.outside?.at??1;haltDance();if(p===20)auctionStart();if(p>=16&&p<=19)openMarket();if(page!==p)bondGroup=0;if(p===24)innerPin=s.inner?.at??0;if(p===3)pin=Math.max(0,s.grounds?.at??0);fitting=null;preview=null;album=-1;dlg.close();page=p;if(restore)apply57(restore);else visit53(p);draw();scrollTo(0,restore?.y||0);remember57()}
+function draw(){renderScreen();$('header').innerHTML=titleMark()+(hasSave?'<button class="hub40" aria-label="'+say('ทางลัดในวัง','Palace directory')+'" onclick="courtMenu()">'+goldIcon(17)+'</button>':'');finishUI();profileUI();paintClock();$('main').dataset.light=period();playScene();remember57()}
+function renderScreen(){init();if(hasSave)remember87();s.o=Math.max(0,s.o);collect();badges48();if(hasSave){track93();track95()}if(page==8){titleScreen();return}hasSave=true;
+storeSlot()
+$('aside').innerHTML='♛ ฮองเฮา　 •　 ทอง '+s.g+'　 •　 หลักฐาน '+s.e
+$('footer').innerHTML='✦ บารมี '+s.r+'　❀ ความสงบ '+s.o+'　✧ สำรวจ '+s.m.length+'/6'
+$('nav').innerHTML=(chinese?['剧情','关系','朝政','出行','礼物','设置']:titles).map((t,i)=>'<button class="'+(page==i?'on':'')+'" onclick="go('+i+')">'+goldIcon(i)+t+'</button>').join('')
+let h='',a=scene(s.n)
+if(!page)h=hero(0,(s.arc85?title85():s.seal75?title75():'ตราหงส์กลางเพลิง')+' • '+Math.min(s.arc85?60:s.seal75?40:20,number75(s)+count85()+1)+'/60')+(a?dialogue55(a)+a.slice(2).map((t,i)=>btn(['⚖　','❖　','✧　'][i]+t,'choose('+i+')')).join(''):(s.arc85?entry85():entry75()+(count75()===20?btn('✦ 41 · '+title85()+' ›','begin85()'):''))+(!s.seal75||(!s.arc85&&count75()===20)||count85()===20?btn('เริ่มรัชกาลใหม่','reset()'):''))
+if(!page)h+=(s.n===19?link84():"")+'<details class="fold94"><summary>❖ '+tr48('บันทึกและตอนจบ','Journal & endings','记录与结局')+(pending92()||[0,1,2].some(ready87)?' •':'')+'</summary>'+link96()+link95()+link80()+link87()+link56()+btn("✧ "+tr48("บันทึกฉาก 1–20","Casebook 1–20","案件簿 1–20")+" · "+s.n+"/20 ›","case52()")+routeLink()
+if(!page&&s.first)h+=btn('อ่านบทสรุปคดีแรก • '+s.first[0],'recap()')
+if(!page)h+='</details>'
+if(page==1||page==4)h=hero(1,page==1?'สายสัมพันธ์':'ของขวัญ')+(page===1?link97()+link98()+link83()+btn(say("♛ ศึกสิบสองตำหนัก","♛ Twelve Houses")+" · "+s.season.moves.length+"/6 ›","go(14)"):gardenLink())+'<h3>'+(page==1?'เข้าเยี่ยม • คนละครั้ง':'มอบปิ่นหยก • 30 ทอง')+'</h3>'+bondTabs()+names.map((n,i)=>'<div><i style="'+faceStyle(i)+'"></i><span>'+n+'<small>♥ '+s.a[i]+'/100</small></span>'+btn(page==1?s.v.includes(i)?'เยี่ยมแล้ว':'เข้าเยี่ยม':'มอบให้','bond('+i+')',s.a[i]>=100||(page==1?s.v.includes(i):s.g<30))+'</div>').join('')
+if(page==2)h=hero(2,'ท้องพระโรง')+box('ฎีกาด่วน','ออกพระราชโองการได้เรื่องละหนึ่งครั้ง')+['เปิดยุ้งหลวง • −60 ทอง / สงบ +12','ตรวจคลัง • −40 ทอง / หลักฐาน +1','เก็บภาษี • +100 ทอง / สงบ −10'].map((t,i)=>btn(s.c.includes(i)?'✓ '+t:t,'court('+i+')',s.c.includes(i)||s.g<[60,40,0][i])).join('')
+if(page==3)h=grounds()
+if(page==5)h=profile93()+settings57()+transferBtn()+btn(say("เรียนรู้วิธีเล่น","Tutorial"),"tutorial47()")+mode46()+soundButton()+mixButtons()+levels99()+weatherControl()+box('EMPRESS KAB • v10.0.0',(persist?'บันทึกอัตโนมัติในเบราว์เซอร์นี้':'เบราว์เซอร์ปิดการบันทึก')+'<br>ฉาก 7 เลือกเส้นทางสืบคดี • ฉาก 15 ตัดสินใจช่วยคนหรือรักษาบัญชี • ฉาก 20 ตัดสินชะตาประตูน้ำ<br>ลองช่วยคนงาน ผูกมิตร 3 คน และมอบกุญแจให้ชาวบ้านเพื่อพบฉากจบพิเศษ')+btn('สมุดราชสำนัก • ภารกิจและสมุดภาพ','go(11)')+btn('ภาพเคลื่อนไหว • '+(moving?'เปิด':'ปิด'),'toggleMotion()')+btn('เริ่มใหม่','reset()')
+$('section').innerHTML=h;decorate();links();animateScene()}
+function bond(i){signalFX("jade","rose");favor(i,page==4);if(page==1){s.v.push(i);advance("visit")}else s.g-=30;s.a[i]=Math.min(100,s.a[i]+(page==1?12:20)+(s.w.h==1?6:0));draw();pop(names[i],bondPortrait(i)+(page==1?['ตราหงส์ของจริงมีเจ็ดขนเพคะ','นายคลังแอบออกจากวังยามสาม','กลิ่นยาในหีบเป็นเพียงน้ำอบ','ข้าจะเก็บจดหมายไว้ให้ดีเพคะ','ข้ายังจำเสียงคนพายเรือได้','ข้าขอถวายทะเบียนเรือฉบับจริง'][i]:'รับปิ่นหยกแล้ว • ♥ '+s.a[i]))}
+function court(i){if(page!==2||![0,1,2].includes(i)||s.c.includes(i)||s.g<[60,40,0][i])return;let old=[s.r,s.o,s.e,s.g];s.c.push(i);advance("court");s.g-=[60,40,-100][i];s.o+=[12,0,-10][i];if(i==1)s.e++;draw();verdict(['เปิดยุ้งหลวง','ตรวจคลัง','เก็บภาษี'][i],old,'ประทับตราแล้ว')}
+function choose(i){if(s.n>=20||![0,1,2].includes(i))return;const prior96=state96();record52(i);signalFX("scroll");init();let old=[s.r,s.o,s.e,s.g];let warning="";if(s.p.used!=s.n&&danger()>=55){s.o-=s.guide46?2:4;warning=s.guide46?say('<br>ฝ่ายตรงข้ามลงมือ · สงบ −2','<br>Plot · Order −2'):' • ฝ่ายตรงข้ามลงมือ สงบ −4';s.p.log.unshift(plots[s.n]+warning)}let n=s.n++,k=[0,3,4,5,0,3,3,5,0,4,1,3,2,5,4,1,0,5,4,3][n];if(n==6){s.path=i;warning+='<br>เส้นทาง • '+paths[i]}if(n==14)s.fire=i;if(n>=7&&n<=9&&s.path>0)k=[[4,3,1],[0,2,1]][s.path-1][n-7];if(i==0){s.r+=7;s.o-=3}else if(i==1){s.e++;s.o+=2}else{s.a[k]=Math.min(100,s.a[k]+18);s.o+=5}
+if(s.w.r==0)s.r+=2;else if(s.w.r==1)s.o+=2;else s.g+=15
+warning+='<br>✧ '+silk[s.w.r]+[' • บารมี +2',' • สงบ +2',' • ทอง +15'][s.w.r]
+s.o=Math.max(0,s.o);if(s.n==6){let x=s.e>=4&&s.o>=60?0:friends()>=3?1:s.r>=80?2:3;s.end=['หงส์คืนฟ้า','คำสัตย์ใต้ดอกเหมย','บัลลังก์เหล็ก','เงาในสายน้ำ'][x];s.out=['รอยตราและทะเบียนเรือชี้ถึงขบวนการปลอมราชโองการ ทหารช่วยเด็กหญิงและนำเงินกลับคืนครบสามหีบ','เหล่าคนสนิทร่วมกันไถ่ตัวเด็กหญิงและตามเงินคืนมาได้ แต่ผู้บงการหนีไป','ศาลลงโทษนายคลังต่อหน้าขุนนาง ไม่มีใครกล้าคัดค้าน แต่ชะตาเด็กหญิงยังเป็นปริศนา','ได้คืนเพียงหีบเดียว ก่อนรุ่งสางมีใบเบิกฉบับใหม่วางอยู่หน้าตำหนัก'][x]}
+queue56(k);advance("story");if(s.n==20)finish(i)
+record96(prior96);go(0);verdict(scene(n)[i+2],old,(i==2?names[k]+' ♥ '+s.a[k]+'<br>':'')+'ผลรวมหลังตัดสินใจ'+warning.replace(' • ฝ่ายตรงข้ามลงมือ สงบ −4','<br>รวมผลจากฝ่ายตรงข้าม −4 ความสงบ'));auto80(s.n)}
+const panel=(title,rows)=>'<summary>'+title+rows.map(x=>'<em>'+x+'</em>').join('')+'</summary>'
+function decorate(){
+$('aside').innerHTML= '<button class="room" onclick="go(7)"><i style="'+lookStyle(s.profile,s.w)+'"></i>ตำหนัก ›</button>　 ❖ ทอง '+s.g+'　 ✧ หลักฐาน '+s.e
+$('footer').innerHTML=['บารมี','ความสงบ','สำรวจ'].map((t,i)=>'<span>✧ '+t+' ✧<strong>'+[s.r,s.o,s.m.length+'/6'][i]+'</strong></span>').join('')
+let fig=$('figure')
+if(!page){
+if(s.n<6)fig.style.cssText=hallStyle(0)
+else{
+let id=s.arc85?[3,3,1,2,0,1,3,0,1,0,3,1,3,0,2,1,1,3,3,3,3][count85()]:s.seal75?[0,2,1,3,0,s.seal75[4]?2:0,1,1,1,3,1,2,0,2,2,2,3,3,0,3,3][count75()]:s.n>=20?3:[river].includes(scene(s.n)[0])?0:scene(s.n)[0]==scribe?1:s.n==14||s.n==16?2:3
+fig.style.cssText='background-image:url(chapter.webp);background-size:200% 200%;background-position:'+(id%2*100)+'% '+(id>1?100:0)+'%;aspect-ratio:3/2'
+if(!s.seal75&&s.path!==undefined)fig.innerHTML+='<label class="trail">'+paths[s.path]+'</label>'
+}
+if(s.n<20)stage55(fig)
+fig.innerHTML+=panel('❀ สายสัมพันธ์',[0,3,4].map(i=>names[i]+' ♥ '+s.a[i]))
+document.querySelectorAll('section>button').forEach((b,i)=>{if(s.n<20&&i<3){b.className='story';b.innerHTML=emblem([2,6,7][i])+b.textContent.slice(2)}})
+}
+if(page==1||page==4){
+fig.style.cssText=hallStyle(1)
+fig.innerHTML+=panel('❀ คนสนิท '+friends()+'/6',['เข้าเยี่ยม '+s.v.length+'/6','เป้าหมาย ♥ 60'])
+let grid=document.createElement('section');grid.className='grid'
+document.querySelectorAll('section>div').forEach((d,i)=>{if(!matchingBonds().includes(i)){d.remove();return}d.dataset.tone=side(i);d.querySelector('span').innerHTML+='<progress max="100" value="'+s.a[i]+'"></progress>';d.querySelector('span').innerHTML+='<small>'+side(i)+'<br>ริษยา '+s.p.j[i]+'</small><progress class="envy" max="100" value="'+s.p.j[i]+'"></progress>';grid.append(d)})
+if(!matchingBonds().length)grid.innerHTML='<p>'+say('ไม่มีคนในกลุ่มนี้','No members in this group')+'</p>'; $('main>section').append(grid)
+}
+if(page==2){
+fig.style.cssText=hallStyle(2)
+fig.innerHTML+=panel('✧ ราชโองการ',['ประกาศแล้ว '+s.c.length+'/3','ท้องพระคลัง '+s.g])
+document.querySelectorAll('section>button').forEach((b,i)=>b.setAttribute('onclick','decree('+i+')'))
+}
+
+}
+function decree(i){pop('ยืนยันพระราชโองการ',document.querySelectorAll('main>section>button[onclick^=decree]')[i].textContent,btn('ประทับตรา','dlg.close();court('+i+')'))}
+const camps=['ตำหนักบูรพา','ตำหนักจันทรา','สภาขุนนาง'],group=[0,1,1,0,2,2],plots=['สับเปลี่ยนใบเบิก','ปล่อยข่าวตราปลอม','ข่มขู่พยานที่ท่าเรือ','เผาทะเบียนเรือ','ติดสินบนทหารยาม','ชิงตัวนายคลัง']
+function init(){s.lineage??={skills:[[8,4,4],[4,8,4],[4,4,8]],log:[],crown:null};s.patent??={seats:{},paid:{}};s.intel??={};s.season??={scores:[22,26,21,24,27,18,19,25,23,28,20,17],moves:[]};s.social??={date:null,last:null,day:0,roll:0,event:null};s.grounds??={at:s.m.at(-1)??-1,met:[]};s.time??={tick:s.n,done:0};s.home??={active:[0,0],owned:[[0],[0]]};romanceInit();if(s.n==6&&s.end&&!s.first){s.first=[s.end,s.out];delete s.end;delete s.out}s.w??={r:0,h:0,paid:false,rest:-1};s.p??={j:[15,42,22,0,12,20],used:-1,log:[],wins:0}}
+const side=i=>s.p.j[i]>=60||s.a[i]<30?'คู่แข่ง':s.a[i]>=60?'พันธมิตร':'เป็นกลาง'
+const friends=()=>names.filter((_,i)=>side(i)=='พันธมิตร').length
+function favor(i,gift){
+s.p.j=s.p.j.map((x,k)=>Math.min(100,Math.max(0,x+(i==k?-20:gift&&group[i]!=group[k]?9:0))))
+}
+function danger(){return Math.min(100,22+Math.min(5,s.n)*5+Math.max(0,s.n-5)*2+Math.floor(Math.max(...s.p.j)/2)-friends()*6)}
+function scheme(i){
+if(s.n>=20||s.p.used==s.n||i==0&&s.g<25||i==2&&!friends())return
+let d=danger(),k=s.p.j.indexOf(Math.max(...s.p.j)),result
+if(i==0){s.g-=25;s.e++;result='พบหลักฐาน +1 • ทอง −25'}
+if(i==1){s.p.j=s.p.j.map(v=>Math.max(0,v-25));s.o+=3;result='ริษยาทุกคน −25 • สงบ +3'}
+if(i==2){let power=30+friends()*15+s.e*4+(s.w.h==0?8:0)
+if(power>=d){s.r+=6;s.o+=4;result='หยุดแผนสำเร็จ • บารมี +6 • สงบ +4'}
+else{s.r-=3;s.o-=4;result='สายลับถูกจับ • บารมี −3 • สงบ −4'}}
+advance("plot");s.p.used=s.n
+if(i!=2||result.startsWith('หยุด'))s.p.wins++
+s.p.log.unshift(plots[s.n]+' • '+result);draw();pop(names[k]+' • '+plots[s.n],result)
+}
+function politics(){
+let k=s.p.j.indexOf(Math.max(...s.p.j)),p=s.p,done=s.n>=20||p.used==s.n
+return '<h3>✧ แรงสนับสนุนจากแต่ละฝ่าย ✧</h3><section class="houses">'+camps.map((c,x)=>{
+let score=clanSupport(x)
+return '<span>'+c+'<strong>'+Math.max(0,score)+'%</strong></span>'}).join('')+'</section>'+
+box(s.n>=20?'ปิดคดีแล้ว':plots[s.n],s.n>=20?'รับมือสำเร็จ '+p.wins+' ครั้ง':done?'ดำเนินการแล้ว • เลือกเนื้อเรื่องเพื่อไปฉากถัดไป':names[k]+' มีความริษยาสูงสุด<br>ภัยคุกคาม '+danger()+' • กำลังฝ่ายเรา '+(30+friends()*15+s.e*4+(s.w.h==0?8:0))+'<br>เลือกได้หนึ่งแผนต่อฉาก หากข้ามจะเสียความสงบ 4 เมื่อภัยคุกคามถึง 55')+
+(done?'':btn('ซื้อข่าว • 25 ทอง แลกหลักฐาน 1 ชิ้น','scheme(0)',s.g<25)+btn('จัดน้ำชา • ลดริษยาทุกคน 25','scheme(1)')+btn('ส่งพันธมิตร • กำลังถึงเกณฑ์จึงสำเร็จ','scheme(2)',!friends()))+
+btn('กลับสู่เนื้อเรื่อง','go(0)')+'<h3>บันทึกลับ</h3>'+p.log.map(t=>'<p>'+t+'</p>').join('')+'<p>เข้าเยี่ยมหรือให้ของขวัญลดริษยา 20<br>ของขวัญเพิ่มริษยาฝ่ายอื่น 9<br>หัวใจถึง 60 และริษยาต่ำกว่า 60 จะเป็นพันธมิตร</p>'
+}
+function links(){if(page===29){$("section").innerHTML=awards48();return}if(page===28){$("section").innerHTML=routes46();return}if(page===27){$("section").innerHTML=bizUI();return}if(page===26){$("section").innerHTML=townUI();return}if(page===25){$("section").innerHTML=outUI();return}if(page===24){$("section").innerHTML=innerUI();return}if(page===23){$("section").innerHTML=moonUI();return}if(page===22){$("section").innerHTML=ballUI();return}if(page===21){$("section").innerHTML=clanUI();return}if(page===20){$("section").innerHTML=auctionUI();return}if(page>=17&&page<=19){$("section").innerHTML=marketUI();return}if(page===16){$("section").innerHTML=marketTabs()+gardenUI();return}if(page===15){$("section").innerHTML=academy();return}if(page===2){$("section").insertAdjacentHTML("afterbegin",audienceLink58()+link67());let a=document.createElement("button");a.textContent="♛ "+say("ศึกชิงบัลลังก์","Imperial succession")+" · "+s.lineage.log.length+"/6 ›";a.onclick=()=>go(15);$("section").prepend(a)}if(page===14){$("section").innerHTML=seasonUI();return}if(page>=11){$("section").innerHTML=page===11?board53():journal();return}if(page==10){$("section").innerHTML=homeUI();return}if(page==9){$("section").innerHTML=loveUI();return}if(page==7){$("section").innerHTML=chamber();return}
+if(page==6){$('section').innerHTML=clanLink()+politics();return}
+if(page==0||page==1||page==2||page==4){
+let link=document.createElement('button');link.className='secret';link.textContent='แผนลับ  ·  พันธมิตร '+friends()+'  ·  '+(s.n>=20?'สิ้นคดี':s.p.used==s.n?'จัดการแล้ว':'ภัย '+danger())+'  ›'
+link.onclick=()=>go(6)
+let bar=document.createElement('section');bar.className='twin'
+link.textContent='แผนลับ · '+(s.n>=20?'ปิดคดี':s.p.used==s.n?'จัดการแล้ว':'ภัย '+danger())
+let love=document.createElement('button');love.textContent='จักรพรรดิ · '+s.love.visits.length+'/6';love.onclick=()=>go(9)
+let book=document.createElement('button');book.textContent=notice94();book.onclick=()=>show53(0);link.innerHTML=emblem(6)+link.innerHTML;love.innerHTML=emblem(1)+love.innerHTML;book.innerHTML=emblem(0)+book.innerHTML;bar.append(link,love,book);$('section').prepend(bar);if(page===0&&s.pin53!=null)bar.insertAdjacentHTML("afterend",pinned53())
+}
+}
+
+const silk=['หงส์เพลิง','หยกวสันต์','ม่วงจื่อเถิง'],jewel=['มงกุฎหงส์ทอง','ปิ่นเหมยหยก'],effects=['บารมี +2 ทุกครั้งที่เลือกบทสนทนา','ความสงบ +2 ทุกครั้งที่เลือกบทสนทนา','รับทอง +15 ทุกครั้งที่เลือกบทสนทนา','กำลังพันธมิตร +8 เมื่อส่งสายลับ','หัวใจ +6 เมื่อเข้าเยี่ยมหรือมอบของขวัญ']
+const pos=(r,h)=>'background-position:'+r*50+'% '+h*100+'%'
+function wear(kind,i){
+let w=s.w
+if(kind=='r'&&i==2&&!w.paid){
+if(s.g<40)return
+pop('ปลดล็อกม่วงจื่อเถิง','ใช้ 40 ทองเพื่อซื้อและสวมชุดนี้ตลอดรัชกาลปัจจุบันหรือไม่',btn('ซื้อและสวม','buySilk()'));return
+}
+delete w.gala;delete w.fair;w[kind]=i;draw()
+}
+function buySilk(){if(s.w.paid||s.g<40)return;s.g-=40;s.w.paid=true;dlg.close();wear('r',2)}
+const decor=[
+ [['โต๊ะชาไม้แดง','ทอง +5',0],['โต๊ะทรงอักษร','บารมี +3',35],['ตั่งม่วงจื่อเถิง','สงบ +4',45]],
+ [['สวนดอกท้อ','สงบ +1',0],['ไผ่น้ำตก','ริษยา −4',30],['สระบัวจันทร์','ทอง +9',55]]
+]
+let preview=null
+function roomTabs(){
+ return '<section class="extras roomtabs">'+[7,10].map((p,i)=>'<button class="'+(page===p?'chosen':'')+'" onclick="go('+p+')">'+['ฉลองพระองค์','ตกแต่งตำหนัก'][i]+'</button>').join('')+'</section>'
+}
+function showItem(slot,i){
+ preview=s.home.active[slot]===i?null:[slot,i];draw()
+}
+function arrange(confirm=false){
+ if(!preview)return
+ const [slot,i]=preview,home=s.home,[name,bonus,price]=decor[slot][i],bag=home.owned[slot]
+ if(!bag.includes(i)){
+ if(s.g<price)return
+ if(!confirm){pop('ซื้อ'+name,'ใช้ '+price+' ทองในเกมเพื่อจัดวาง รับ'+bonus+' เมื่อพักผ่อน ซื้อครั้งเดียวต่อรัชกาล',btn('ซื้อและจัดวาง','arrange(true)'));return}
+ s.g-=price;bag.push(i)
+ }
+ home.active[slot]=i;preview=null;dlg.close();draw()
+}
+function homeUI(){
+ let {active,owned}=s.home
+ let panel=roomTabs()+link82()+gardenLink()+treasureRoom()
+ for(let slot of [0,1]){
+ let view=preview?.[0]===slot?preview[1]:active[slot]
+ panel+='<figure class="suite" style="background-position:'+slot*100+'% '+view*50+'%">'+ornament82(s.trim82)+'<b>'+(active[slot]==view?'✓ ':'ตัวอย่าง · ')+decor[slot][view][0]+'</b></figure>'
+ panel+='<section class="rail">'+decor[slot].map(([name,b,price],i)=>'<button aria-pressed="'+(i==view)+'" class="'+(i==view?'chosen':'')+'" onclick="showItem('+slot+','+i+')">'+name+'<small>'+b+'</small><small>'+(active[slot]===i?'✓ ใช้อยู่':owned[slot].includes(i)?'มีแล้ว':price+' ทอง')+'</small></button>').join('')+'</section>'
+ if(view!==active[slot]){
+ let price=owned[slot].includes(view)?0:decor[slot][view][2]
+ panel+='<section class="extras">'+btn(price>s.g?'ขาดอีก '+(price-s.g)+' ทอง':price?'ซื้อและจัดวาง':'จัดวาง','arrange()',price>s.g)+btn('ยกเลิก','preview=null;draw()')+'</section>'
+ }
+ }
+ const used=s.w.rest===s.n||s.n>=20
+ return panel+'<section class="buff">โบนัสที่ใช้อยู่เมื่อจิบชา · หนึ่งครั้งต่อฉาก<br>ริษยา −5　'+active.map((i,k)=>decor[k][i][1]).join('　')+'</section>'+btn(s.n>=20?'สิ้นสุดรัชกาล':used?'ฉากนี้จิบชาแล้ว':'จิบชาและรับโบนัส','tea()',used||!!preview)+btn('กลับสู่เนื้อเรื่อง','go(0)')
+}
+function tea(){
+ if(s.n>=20||s.w.rest===s.n||preview)return
+ const [f,g]=s.home.active
+ s.w.rest=s.n
+ s.p.j=s.p.j.map(v=>Math.max(0,v-5-(g===1?4:0)))
+ s.g+=(f===0?5:0)+(g===2?9:0)
+ s.r+=f===1?3:0
+ s.o+=(f===2?4:0)+(g===0?1:0)
+ const rareBonus=teaRare();draw();pop('ชาเหมยหอม','ลดความริษยาทุกคน 5 หน่วย<br>'+[f,g].map((i,k)=>decor[k][i].slice(0,2).join(' · ')).join('<br>')+rareBonus)
+}
+function chamber(){
+let {r,h,paid,rest}=s.w
+let row=(list,k,current)=>'<section class="rail">'+list.map((t,i)=>'<button class="'+(i==current?'chosen':'')+'" aria-pressed="'+(i==current)+'" onclick="wear(&quot;'+k+'&quot;,'+i+')">'+(i==current?'✓ ':'')+t+'<small>'+(i==2&&!paid?'40 ทอง · ':'')+['บารมี +2','สงบ +2','ทอง +15','กำลัง +8','หัวใจ +6'][k=='r'?i:i+3]+'</small></button>').join('')+'</section>'
+return roomTabs()+link82()+ballLink()+btn(say("❖ ตลาดหลวง","❖ Imperial market"),"go(17)")+gardenLink()+festivalLink()+btn('✧ '+say('ปรับใบหน้า ทรงผม และชุด','Edit face, hair & outfit'),'fitStart()')+'<figure class="mirror" style="'+lookStyle(s.profile,s.w)+'" aria-label="'+silk[r]+' '+jewel[h]+'">'+ornament82(s.trim82)+'<b>✧ ตำหนักส่วนตัว ✧</b></figure><section class="buff">'+effects[r]+'<br>'+effects[3+h]+'</section>'+row(silk,'r',r)+row(jewel,'h',h)+btn(rest==s.n||s.n>=20?'พักผ่อนแล้ว':'จิบชาเหมย • รับโบนัสตำหนัก','tea()',rest==s.n||s.n>=20)+btn('กลับสู่เนื้อเรื่อง','go(0)')
+}
+
+const motionKey=key+'.motion'
+let moving=true
+try{moving=localStorage.getItem(motionKey)!=='off'}catch{}
+function toggleMotion(){
+ moving=!moving
+ try{localStorage.setItem(motionKey,moving?'on':'off')}catch{}
+ draw()
+}
+function animateScene(){
+ sceneWatcher?.disconnect()
+ $('main').className=(moving?'moving':'still')+(page==8?' titleMode':'')
+ if(![0,1,2,3,4,7,8,9,10].includes(page))return
+ if(period()===3&&[0,1,4].includes(page)&&!(page===0&&event55()!=null)){
+ const f=$('figure');f.style.backgroundImage='url(moon.webp)';f.style.backgroundSize='cover';f.style.backgroundPosition='center'
+ }
+ if(page===8&&moving&&!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
+  $("figure").insertAdjacentHTML("beforeend",springBranch())
+  $(".fullArt").insertAdjacentHTML("beforeend",living54(s.profile,s.w))
+ }
+ if(!moving||skyMode===4||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return
+ let layer=document.createElement('fx-layer')
+ layer.className='bloom '+skyClass()
+ layer.setAttribute?.('aria-hidden','true')
+ layer.innerHTML=Array.from({length:globalThis.matchMedia?.("(max-width:480px)").matches?10:skyClass()==="rain"?18:12},(_,i)=>'<em style="--x:'+((i*37+2)%100)+'%;--t:'+(i<8?7+i%4:2.6+i%3)+'s;--delay:-'+(i*1.37).toFixed(2)+'s;--y:'+(10+i*33%70)+'%;--size:'+(7+i*7%8)+'px;--drift:'+(i%2?-22:27)+'px"></em>').join('')
+ $('figure').append(layer);sceneWatcher?.observe(layer)
+}
+function verdict(title,old,detail){
+ let stats=['บารมี','ความสงบ','หลักฐาน','ทอง']
+ let diffs=[s.r,s.o,s.e,s.g].map((x,i)=>x-old[i])
+ let lines=diffs.map((v,i)=>v?'<span>'+stats[i]+' <b class="'+(v>0?'gain':'loss')+'">'+(v>0?'+':'')+v+'</b></span>':'').join('')
+ pop(title,'<span class="seal" aria-hidden="true">ราช<br>โองการ</span><span class="changes">'+lines+'</span>'+detail,page===0&&s.visits56?.some(v=>v.n===s.n&&!v.result)?link56():'')
+}
+
+function titleScreen(){
+ const chapter=s.seal75?(s.arc85?title85():title75())+' · '+label75():s.n==20?'บทส่งท้าย • '+s.end:'ฉาก '+(s.n+1)+' จาก 60 · '+scene(s.n)[0]
+ const line=hasSave?dayText()+' · '+chapter:'เงินบรรณาการหายไปสามหีบ'
+ const stats=hasSave?'บารมี '+s.r+'　❖　ความสงบ '+s.o+'　❖　หลักฐาน '+s.e:'ใครใช้ตราหงส์ของฮองเฮาเบิกเงินจากคลังหลวง'
+ $('section').innerHTML='<figure class="portrait"><span class="fullArt" style="'+lookStyle(s.profile,s.w)+'"></span><span class="hourSeal">'+['☀','☼','☲','☾'][period()]+' · '+phaseText(period())+'</span></figure><section class="throne"><h1>ตราหงส์กลางเพลิง</h1><h2>'+line+'</h2><p>'+stats+'</p>'+
+ (hasSave?btn(s.seal75?(s.arc85?title85():title75())+' ›':chinese?(s.n==20?'尾声 ›':'继续游戏 ›'):s.n==20?'อ่านบทส่งท้าย　›':'เล่นต่อ　›','resume57()'):'')+
+ (hasSave?home94():'')+(hasSave?'':btn(chinese?'开始游戏 ›':'เริ่มเกม　›','startEmpty()'))+
+ shortcuts()+'<small>EMPRESS KAB　✧　v10.0.0　·　'+(persist?'เซฟในเบราว์เซอร์นี้':'เล่นได้เฉพาะครั้งนี้')+'</small></section>'
+ animateScene()
+}
+function begin(){remember87();let art=s.book?.art||[],profile=s.profile,carry={peak93:s.peak93,jobs93:s.jobs93,paid92:s.paid92,heir89:s.heir89,dowager88:s.dowager88,collection88:s.collection88,ends87:s.ends87,week61:s.week61,round53:s.round53,checkin:s.checkin,honors:s.honors,badge:s.badge};s={...fresh(),...carry};s.profile=profile;s.book={art,paid:[],boxes:[]};hasSave=true;go(0)}
+function guide(){pop('เส้นทางฮองเฮา','เลือกคำตอบหนึ่งข้อในแต่ละฉาก การตัดสินใจจะพาไปสู่หนึ่งใน 6 ตอนจบ<br><br>ก่อนตอบ ลองเปิดแผนลับเพื่อรับมือคู่แข่ง หรือไปที่ตำหนักเพื่อเปลี่ยนชุดรับโบนัส<br><br>กลับหน้าหลักได้จากเมนูตั้งค่า เกมจะบันทึกหลังทุกการตัดสินใจในเบราว์เซอร์นี้')}
+
+const river='หลินเยว่',scribe='อาลักษณ์ซ่ง',aunt='พระมาตุจฉาหลัว'
+const paths=['หออาลักษณ์','คลองหลวง','โรงทอหลวง']
+plots.push('ลักระฆังพยาน','ปิดประตูเมือง','สวมรอยเป็นทูต','ซ่อนบัญชีสองเล่ม','วางยาม้าส่งสาร','สับเปลี่ยนคำให้การ','ตัดสายระฆัง','ปลอมตราตำหนัก','เผาโรงทอ','ปิดล้อมท่าน้ำ','จับกุมอาลักษณ์','ลบชื่อผู้สูญหาย','ยึดกุญแจประตูน้ำ','สั่งปิดศาล')
+story.push(
+[river,'ข้าพบระฆังลูกนี้ในหีบบรรณาการ มันดังทุกครั้งที่เปิดประตูน้ำ คืนเกิดเหตุระฆังดังสามครั้ง แต่ในสมุดเวรเขียนว่าไม่เคยเปิดเลย','ค้นหออาลักษณ์','ลงเรือตามเสียงระฆัง','ถามช่างทอที่ผูกสายระฆัง'],
+[scribe,'สมุดเวรสองเล่มเขียนด้วยมือข้า แต่ข้าจำได้ว่าเขียนเพียงเล่มเดียว','เรียกผู้ตรวจบัญชี','เทียบรอยพู่กัน','ให้จ้าวรับรองลายมือ'],
+[scribe,'ข้าซ่อนหน้าต้นฉบับไว้ในสันปก มีรอยกดเป็นรูปดอกบัว','ยึดแม่พิมพ์','ทาบรอยกับตราเก่า','ฝากเหลียนรักษาต้นฉบับ'],
+[scribe,'ตราบัวใช้เบิกผ้าไว้ทุกข์ให้ครอบครัวของผู้เสียชีวิต แต่ใบเบิกชุดนี้ลงวันที่ก่อนน้ำท่วม','สั่งระงับการเบิก','ตามชื่อตัวแทน','ปรึกษาองค์ชาย'],
+['พระสนมเหมย','ในรายชื่อผู้เสียชีวิตมีชื่อพี่สาวข้าอยู่ด้วย นางเพิ่งส่งจดหมายมาหาข้าเมื่อวาน','ประกาศรายชื่อ','ตรวจวันที่บนซอง','ขอให้เหมยพาพี่สาวมา'],
+[river,'คนที่ถูกประกาศว่าตายถูกส่งไปทำงานในโรงทอ พวกเขาไม่ได้รับค่าจ้าง เพราะคนตายรับเงินไม่ได้','ออกหมายเรียกเจ้ากรม','นับคนงานยามเปลี่ยนเวร','ให้สาวใช้ชิงนำอาหารไป'],
+[aunt,'ข้าสร้างโรงทอให้คนไร้บ้าน เจ้าจะปิดมันเพราะคำบอกเล่าของคนพายเรือหรือ','ยึดตราบัว','ขอดูบัญชีค่าจ้าง','ขอให้พระสนมชิงไกล่เกลี่ย'],
+[scribe,'ในบัญชีมีลายเซ็นเบิกเงินแทนคนงานทุกคน เป็นลายมือเดียวกับผู้ดูแลประตูน้ำ','ส่งทหารคุมตัว','เก็บสำเนาไว้สองแห่ง','ให้จ้าวคุ้มกันอาลักษณ์'],
+[river,'ไฟไหม้โรงทอแล้วเพคะ! คนงานติดอยู่หลังประตูเหล็ก ส่วนบัญชีต้นฉบับอยู่บนชั้นสอง','พังประตูช่วยคนงาน','ชิงบัญชีจากกองไฟ','ให้องค์ชายแบ่งกำลังช่วยทั้งสองฝั่ง'],
+['องค์ชายเหิง','ควันจางลงแล้ว เราพบทางลับใต้กี่ทอผ้า ทอดยาวไปถึงวังของท่านป้า','ปิดล้อมตำหนัก','วัดรอยเท้าในอุโมงค์','ให้เหมยเจรจาเปิดทาง'],
+[aunt,'พ่อของเจ้าเป็นผู้ลงนามให้ข้าควบคุมประตูน้ำ หากเจ้าฟ้องข้า เจ้าต้องอ่านราชโองการของเขาต่อหน้าทุกคน','รับคำท้า','ตรวจรอยต่อของกระดาษ','ให้เหลียนเป็นพยาน'],
+[scribe,'ราชโองการมีอีกครึ่งหนึ่ง เขียนว่าต้องขอความยินยอมจากชาวบ้านก่อนเปิดน้ำ ทุกลายมือในช่องนั้นถูกปลอม','แจ้งข้อหาปลอมราชโองการ','เทียบลายมือกับบัญชี','ขอให้จ้าวรวบรวมเจ้าของชื่อ'],
+[river,'คืนนี้ฝนจะตกหนักอีกครั้ง ถ้าปล่อยให้คนของท่านป้าถือกุญแจ หมู่บ้านข้าจะถูกน้ำท่วมซ้ำ','ยึดประตูน้ำคืน','ใช้ระฆังล่อคนถือกุญแจ','ให้องค์ชายพาคนขึ้นที่สูง'],
+['ฮองเฮา','ฟ้าสางแล้ว กุญแจอยู่ในมือเรา ขุนนางกับชาวบ้านรอฟังคำตัดสิน ควรมอบอำนาจเปิดประตูน้ำแก่ใคร','ให้ราชสำนักถือกุญแจ','ตั้งศาลไต่สวนอิสระ','ให้ชาวบ้านร่วมถือกุญแจ'])
+const other=[
+[[river,'เรือหลวงดับโคมทุกครั้งที่ลอดสะพาน ข้าเห็นคนโยนถุงผ้าลงน้ำ','สกัดเรือหลวง','ดำน้ำตามถุงผ้า','ให้องค์ชายคุมท่าเรือ'],[river,'ในถุงมีป้ายชื่อชาวบ้านหลายสิบชิ้น ทุกชิ้นเจาะรูเหมือนป้ายคนตาย','เปิดท่าให้คนมาดู','ตามหาเจ้าของป้าย','ฝากชิงซ่อนป้าย'],[river,'มีคนเอาป้ายมาขึ้นเงินค่าทำศพก่อนเกิดน้ำท่วม เรือที่มารับเงินติดธงดอกบัว','ยึดเรือธงบัว','คัดทะเบียนคนตาย','ให้เหมยช่วยอ่านรายชื่อ']],
+[['ช่างทอซู','ข้าถักสายระฆังเอง ปมนี้เป็นสัญญาณให้ยามปล่อยรถผ้าผ่านโดยไม่ตรวจ','หยุดรถทุกคัน','ซ่อนตัวในรถผ้า','ขอให้เหลียนเบี่ยงเบนยาม'],['ช่างทอซู','ใต้ผ้ามีเสื้อไว้ทุกข์นับร้อยตัว ทุกตัวปักชื่อคนในหมู่บ้าน','เรียกหัวหน้าช่าง','แกะตะเข็บเสื้อ','ให้พระสนมชิงเก็บตัวอย่าง'],['ช่างทอซู','เราถูกสั่งให้ปักชื่อก่อนเกิดน้ำท่วม ผู้สั่งงานประทับตราบัวไว้บนผ้าทุกผืน','ยึดผ้าทั้งหมด','คัดลอกรายชื่อ','ส่งผ้าให้เหมยตรวจ']]]
+function scene(n){
+ let row=story[n]
+ if(n>=7&&n<=9&&s.path>0)row=other[s.path-1][n-7]
+ if(n==17)row=[row[0],['รอยตราบัวในสันปกชี้ไปที่ห้องเก็บฎีกา','หมายเลขป้ายคนตายตรงกับรหัสตู้เอกสาร','ด้ายที่ซูเลาะจากเสื้อซ่อนรหัสตู้เอกสารไว้'][s.path]+' ข้าพบโองการอีกครึ่งที่นั่น ก่อนเปิดน้ำต้องได้ความยินยอมจากชาวบ้าน แต่ทุกลายมือถูกปลอม',...row.slice(2)]
+ if(n==15)row=[row[0],['คนงานทุกคนรอด แต่บัญชีไหม้หมดแล้ว','บัญชียังอยู่ แต่คนงานบาดเจ็บหลายคน','เราช่วยคนงานและทันเก็บบัญชีได้ครึ่งเล่ม'][s.fire]+' '+row[1],...row.slice(2)]
+ return row
+}
+function finish(last){
+ const x=result84(last,stats84())
+ s.end=thai87()[x]
+ s.out=text87(x,s.path)
+}
+function recap(){pop(s.first[0],s.first[1])}
+const dates=[
+['กลิ่นชาต้นฤดู','ข้าจำได้ว่าเจ้าชอบชาอ่อน แต่วันนี้เจ้าไม่แตะถ้วยเลย มีเรื่องอะไรอยากเล่าให้ข้าฟังหรือ','เล่าเรื่องคดีในคลัง','ขอให้เขานั่งเงียบ ๆ เป็นเพื่อน','ชาที่เจ้าลืมดื่มเย็นเสียแล้ว พรุ่งนี้ข้าจะชงให้ใหม่'],
+['เพลงที่ขาดหนึ่งท่อน','เสียงขลุ่ยของเหมยดังจากสวน “นางถามว่าข้าจำเพลงวันแต่งงานได้ไหม เจ้าจำได้หรือเปล่า”','เชิญเหมยมาบรรเลงจนจบ','ฮัมท่อนสุดท้ายข้างหูเขา','คืนนี้เสียงขลุ่ยหยุดแล้ว แต่ข้ายังจำวันแรกที่เราพบกันได้'],
+['เรือกระดาษ','ถ้าเราออกนอกวังได้หนึ่งคืน เจ้าอยากไปที่ไหน','ไปฟังคำร้องของชาวบ้าน','ล่องเรือกับเขาเพียงสองคน','ข้าพับแผนที่เมืองเป็นเรือลำเล็ก เก็บไว้ให้ดี สักวันเราจะได้ใช้มัน'],
+['คืนเดือนเต็ม','เหมยส่งโคมดอกบัวมาให้ บนโคมมีที่ว่างให้เขียนคำอธิษฐานเพียงข้อเดียว','ขอให้ทุกตำหนักอยู่ร่วมกันได้','เขียนชื่อเราคู่กัน','ข้าตามแสงโคมของเราไปจนลับสะพาน ยังไม่อยากให้คืนนั้นจบเลย'],
+['คำถามใต้ต้นเหมย','ถ้าวันหนึ่งข้าตัดสินผิด เจ้าจะยังยืนข้างข้าหรือไม่','สัญญาว่าจะทักท้วงต่อหน้าสภา','จับมือเขาและบอกความจริงตามลำพัง','ในวังมีคนรับคำข้ามากมาย แต่ข้าอยากฟังคำตอบของเจ้าที่สุด'],
+['หิมะแรก','เขาถอดเสื้อคลุมวางบนไหล่เจ้า “พอถึงฤดูใบไม้ผลิ เราจะกลับไปชงชาที่เดิมได้ไหม”','ชวนทุกตำหนักร่วมงานน้ำชา','สัญญาว่าจะรอที่ศาลาเดิม','ข้าเก็บถ้วยใบเดิมไว้สองใบ ต่อให้หิมะตกอีกกี่ครั้ง ข้าก็จะรอเจ้า']
+]
+const memories=['โต๊ะทรงอักษร','ชาใต้ดอกท้อ','สัญญาริมสระ','หิมะใต้ต้นเหมย']
+let album=-1
+function romanceInit(){s.love??={h:20,f:25,m:38,visits:[],sent:[],gifts:[]}}
+function rankLove(){let l=s.love;return l.h>=80&&l.f>l.m?'คู่ใจเหนือบัลลังก์':l.h>=55?'จดหมายใต้แสงจันทร์':'มิตรในวังหลวง'}
+function portrait(i){return '<figure class="datepic" style="background-position:'+i%2*100+'% '+Math.floor(i/2)*100+'%"><b>'+memories[i]+'</b></figure>'}
+function loveUI(){
+ let l=s.love,n=l.visits.length,d=dates[n],done=n==6,idx=done?5:n
+ let art=done?3:Math.floor(n/2)+1
+ let pane=portrait(album<0?art:album)+'<section class="hearts">♥ '+l.h+'/100　·　โปรดปราน '+l.f+'　·　เหมย '+l.m+'<br>ริษยาของเหมย '+s.p.j[1]+'　✧　'+(l.f>l.m?'ฮองเฮานำ':l.m>l.f?'เหมยนำ':'เสมอกัน')+'</section>'
+ if(done){
+ pane+=box(rankLove(),l.h>=80&&l.f>l.m?'เมื่อดอกท้อบาน เขารออยู่ก่อนแล้ว ถ้วยชาของเจ้าวางข้างถ้วยของเขา คราวนี้ไม่มีใครต้องเอ่ยคำเชิญ':l.h>=55?'แม้ราชกิจจะพรากเวลาพบกัน แต่ทุกคืนจะมีจดหมายวางอยู่ใต้ถ้วยชาของเจ้า':'เจ้ากับเขายังนั่งหารือกันจนดึก เรื่องที่เล่ากันฟังมักเป็นเรื่องบ้านเมือง')
+ }else{
+ pane+=box('เข้าเฝ้า '+(n+1)+'/6 • '+d[0],d[1])+btn(d[2]+'<small>ใจ +5 · ริษยา −8 · เหมย +6</small>','courtLove(0)')+btn(d[3]+'<small>ใจ +10 · โปรดปราน +9 · ริษยา +7</small>','courtLove(1)')
+ pane+='<section class="extras">'+btn(l.sent.includes(n)?'ส่งจดหมายแล้ว':'เขียนจดหมาย','writeLove()',l.sent.includes(n))+btn(l.gifts.includes(n)?'มอบแล้ว':'ถวายของขวัญ','offerLove()',l.gifts.includes(n))+'</section>'
+ }
+ pane+=taleLink()+'<h3>จดหมายจากจักรพรรดิ · '+n+'/6</h3><section class="letters">'+l.visits.map((v,i)=>btn('✉ '+dates[i][0],'letter('+i+')')).join('')+'</section>'
+ if(!n)pane+='<p>เลือกคำตอบเพื่อรับจดหมายฉบับแรก • ความริษยาส่งผลต่อแผนลับในคดีหลัก</p>'
+ pane+='<section class="extras">'+btn(album<0?'ห้องทรงอักษร':'กลับภาพปัจจุบัน','album=album<0?0:-1;draw();scrollTo(0,0)')+btn('กลับสู่เนื้อเรื่อง','go(0)')+'</section>'
+ return meetingLink61()+link73()+letterLink63()+pane
+}
+function letter(i){album=1+Math.floor(i/2);draw();scrollTo(0,0);pop(dates[i][0],dates[i][4]+'<br><br>คำตอบของเจ้า • '+dates[i][2+s.love.visits[i]])}
+function writeLove(){pop('จดหมายถึงพระองค์','เลือกข้อความที่จะเขียนได้ครั้งเดียวต่อการเข้าเฝ้า',btn('ข้าคิดถึงท่าน • ใจ +5','tokenLove(0)')+btn('ข้าเชื่อในตัวท่าน • โปรดปราน +6','tokenLove(1)'))}
+function offerLove(){pop('ของขวัญจากตำหนัก','ถวายได้หนึ่งชิ้นต่อการเข้าเฝ้า',btn('ถุงหอม • 10 ทอง · ใจ +4','tokenLove(2)',s.g<10)+btn('พู่หยก • 25 ทอง · โปรดปราน +10','tokenLove(3)',s.g<25))}
+function tokenLove(i){
+ let l=s.love,n=l.visits.length,used=i<2?l.sent:l.gifts,cost=[0,0,10,25][i]
+ if(n>=6||used.includes(n)||s.g<cost)return
+ signalFX("jade","rose");used.push(n);s.g-=cost;l.h=Math.min(100,l.h+[5,0,4,0][i]);l.f+=[0,6,0,10][i]
+ dlg.close();draw();pop('จักรพรรดิหย่งเฉิน',['ข้าเองก็นับวันรอพบเจ้า','ข้าจะไม่ทำให้เจ้าผิดหวัง','กลิ่นเหมยนี้เหมือนในสวนของเจ้าเลย','ข้าจะผูกพู่หยกนี้ไว้กับดาบประจำกาย'][i])
+}
+function courtLove(i){
+ let l=s.love,n=l.visits.length
+ if(n>=6)return
+ signalFX("jade","rose");l.visits.push(i);l.h=Math.min(100,l.h+(i?10:5));l.f+=i?9:0;l.m+=i?0:6
+ s.p.j[1]=Math.min(100,Math.max(0,s.p.j[1]+(i?7:-8)))
+ advance("love");album=-1;draw();scrollTo(0,0)
+ pop('✉ จักรพรรดิหย่งเฉิน',dates[n][4]+'<br><br>'+(i?'เหมยเดินจากศาลาไปโดยไม่กล่าวลา':'เหมยยิ้มให้เจ้า ความริษยาลดลง'))
+}
+
+const prizes=[3,7,12],coins=[25,50,90]
+function missions(){return [
+ ['เริ่มสืบคดี','ตัดสินใจ',s.n,1,10,0],
+ ['รอยตรา','รวบรวมหลักฐาน',s.e,3,15,0],
+ ['แขกประจำตำหนัก','เข้าเยี่ยมคนในวัง',s.v.length,2,15,1],
+ ['ราชโองการแรก','ออกคำสั่ง',s.c.length,1,10,2],
+ ['เส้นทางหลวง','สำรวจสถานที่',s.m.length,3,20,3],
+ ['รักแรกผลิ','เข้าเฝ้าจักรพรรดิ',s.love.visits.length,1,10,9],
+ ['ปิดคดีบรรณาการ','ผ่านฉาก',s.n,6,25,0],
+ ['ทั่วทั้งนคร','สำรวจสถานที่',s.m.length,6,30,3],
+ ['จดหมายหกฉบับ','เข้าเฝ้าจักรพรรดิ',s.love.visits.length,6,30,9],
+ ['คนสนิท','เข้าเยี่ยมคนในวัง',s.v.length,4,25,1],
+ ['ผ่านเปลวเพลิง','ผ่านฉาก',s.n,15,35,0],
+ ['สิ้นคดีประตูน้ำ','ผ่านฉาก',s.n,20,50,0]
+]}
+function pictures(){
+ let dates=s.love.visits.length
+ return [
+ ['ระฆังริมน้ำ',s.n>=6,'ผ่านฉาก 6',0],
+ ['สมุดเวรลับ',s.n>=13,'ผ่านฉาก 13',0],
+ ['เพลิงในโรงทอ',s.n>=15,'ผ่านฉาก 15',0],
+ ['รุ่งอรุณแห่งราชสำนัก',s.n>=20,'จบคดีหลัก',0],
+ ...memories.map((t,i)=>[t,dates>=[1,2,4,6][i],'เข้าเฝ้า '+[1,2,4,6][i]+' ครั้ง',9]),
+ ...[0,1,2].flatMap(i=>[0,1].map(k=>[decor[k][i][0],s.home.owned[k].includes(i)&&(i>0||s.w.rest>=0),i?'ซื้อของตกแต่งชิ้นนี้':'จิบชาในตำหนัก',10]))]
+}
+function collect(){
+ s.book??={paid:[],boxes:[],art:[]}
+ pictures().forEach((p,i)=>{if(p[1]&&!s.book.art.includes(i))s.book.art.push(i)})
+}
+function claim(i,chest=false){
+ let b=s.book,list=chest?b.boxes:b.paid,q=missions()[i]
+ if(list.includes(i)||(chest?!(b.paid.length>=prizes[i]):!q||q[2]<q[3]))return
+ if(!chest&&s.pin53===i+8)delete s.pin53
+ let gift=chest?coins[i]:q[4]
+  signalFX("jade","gold");list.push(i);s.g+=gift;draw()
+ pop(chest?'เปิดหีบสำเร็จ':q[0],'<span class="seal">ทอง<br>+'+gift+'</span>คงเหลือ '+s.g+' ทอง'+(!chest&&prizes.includes(list.length)?'<br>ปลดล็อกหีบใหม่แล้ว':''))
+}
+function printArt(i){
+ let j=i%4,estate=i>=8
+ return '<figure class="print" style="background-image:url('+(estate?'estate':i<4?'chapter':'heart')+'.webp);background-size:200% '+(estate?300:200)+'%;background-position:'+i%2*100+'% '+(estate?Math.floor((i-8)/2)*50:Math.floor(j/2)*100)+'%;aspect-ratio:'+(estate?'2.25':'1.5')+'"></figure>'
+}
+function enlarge(i){
+ let p=pictures()[i]
+ if(!s.book.art.includes(i)){pop('ยังไม่ปลดล็อก',p[2],btn('ไปที่กิจกรรม','go('+p[3]+')'));return}
+ dlg.innerHTML='<h3>'+p[0]+'</h3>'+printArt(i)+btn('ปิด','dlg.close()');localize(dlg);dlg.showModal()
+}
+function journal(){
+ let b=s.book,n=b.paid.length
+ let h='<h3>✧ สมุดราชสำนัก ✧</h3><section class="rail">'+['ภารกิจ','ความสำเร็จ','สมุดภาพ'].map((t,i)=>'<button class="'+(page==11+i?'chosen':'')+'" onclick="go('+(11+i)+')">'+t+'</button>').join('')+'</section>'
+ h=dailyLink()+routeLink()+h
+ if(page==13)return h+'<p>สะสมแล้ว '+b.art.length+'/14 ภาพ · เก็บไว้ข้ามรัชกาล</p><section class="prints">'+pictures().map((p,i)=>'<button onclick="enlarge('+i+')">'+(b.art.includes(i)?printArt(i)+'<small>'+p[0]+'</small>':'<strong>❖</strong><small>'+p[2]+'</small>')+'</button>').join('')+'</section>'+btn('กลับสู่เนื้อเรื่อง','go(0)')
+ h+='<p>รับรางวัลแล้ว '+n+'/12 · แตะหีบเพื่อรับทอง</p><section class="rail vault">'+prizes.map((t,i)=>'<button onclick="claim('+i+',true)" '+(n<t||b.boxes.includes(i)?'disabled':'')+'>'+emblem(8)+(b.boxes.includes(i)?'เปิดแล้ว':n>=t?'เปิดหีบ':'อีก '+(t-n)+' รายการ')+'<small>'+coins[i]+' ทอง</small></button>').join('')+'</section>'
+ return h+missions().map(([name,task,v,t,g,target],i)=>{
+ if((i<6)!=(page==11))return ''
+ let paid=b.paid.includes(i)
+ return '<div class="quest"><span>'+name+'<small>'+task+' '+Math.min(v,t)+'/'+t+' · '+g+' ทอง</small></span>'+btn(paid?'✓ รับแล้ว':v>=t?'รับทอง':'ไปทำ',v>=t?'claim('+i+')':'go('+target+')',paid)+'</div>'
+ }).join('')+btn('กลับสู่เนื้อเรื่อง','go(0)')
+}
+
+boot57()
+</script></html>

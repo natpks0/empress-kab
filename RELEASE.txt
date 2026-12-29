@@ -1,0 +1,11 @@
+EMPRESS KAB v10.0.0
+Open index.html through a static web server. For itch.io upload the ZIP as an HTML game with index.html at the archive root. The ZIP is a game build, not a backup of player saves. Export your slot through Settings before moving to another site or browser.
+
+Release checks (Node VM, simulated DOM and storage)
+- Collected 6 opening-arc endings and 14 final endings in a single slot across 14 reigns, including secret and true endings. Exercised game functions directly, including simulated passage of in-game time.
+- Tested import from v9.9, export/reload, quest filter restoration and rejection of malformed saves. Added checks for clan points, succession and romance records.
+- Tested relationship thresholds, timeline, all eight pact branches, the joint audit fallback, rank preservation and volume settings.
+- Verified SHA-256 and FFmpeg decoding of 26 WebP images and 6 MP3s. See ASSETS.tsv and ASSETS.txt for the asset history and rights limitations.
+
+Outstanding checks
+Actual mobile and desktop browser layout, audible mix, system storage behavior, and itch.io embed have not been verified on devices. Independent commercial rights clearance is outstanding.
