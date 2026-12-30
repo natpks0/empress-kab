@@ -32,12 +32,14 @@ async function lights(db,sql,id,action,now){
  queries.push(sql('SELECT SUM(n) total,COUNT(DISTINCT guest) players FROM lights WHERE day>=?',week),
  sql('SELECT SUM(n) score,SUM(CASE WHEN day=? THEN n ELSE 0 END) used FROM lights WHERE day>=? AND guest=?',day,week,id),
  sql('SELECT upper(substr(guest,1,8)) alias,SUM(n) score FROM lights WHERE day>=? GROUP BY guest ORDER BY score DESC,guest LIMIT 5',week))
+ const code=await code108(id)
+ queries.unshift(sql("SELECT count(*) received FROM palace_social WHERE dst=? AND kind IN ('flower','jade','fan','note0','note1','note2')",code))
  const results=await db.batch(queries)
  const [all,me,top]=results.slice(-3)
- return reply(200,{alias,...all.results[0],...me.results[0],top:top.results,added:action==='light'&&results[1].meta.changes===1})
+ return reply(200,{code,received:results[0].results[0].received,alias,...all.results[0],...me.results[0],top:top.results,added:action==='light'&&results[2].meta.changes===1})
 }
 async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
- const me=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id)))).slice(0,6).map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()
+ const me=await code108(id)
  if(['shop','sell','buy','cancel','mail','bonus'].includes(op))return shop107(db,q,me,day,week,op,choice,to)
  if(['season','enter','vote','clan','march'].includes(op))return season106(db,q,me,day,week,op,choice)
  const jobs=[q("INSERT OR IGNORE INTO palace_social VALUES(?,?,'home',0)",me,me)]
@@ -114,9 +116,13 @@ async function shop107(db,q,me,day,week,op,v,to){
  jobs.push(q("SELECT "+money+" coins,"+eligible+" eligible,EXISTS(SELECT 1 FROM exchange107 WHERE seller=? AND item='reward' AND stamp=?) claimed",me,me,me,me,week-7,week,me,week),
  ...items.map(i=>q("SELECT "+stock+" n, EXISTS(SELECT 1 FROM exchange107 WHERE seller=? AND item=? AND stamp=?) listed",...args(i),me,i,day)),
  q("SELECT lot,seller,item FROM exchange107 WHERE buyer IS NULL ORDER BY seller=? DESC,lot DESC LIMIT 30",me),
- q("SELECT src,kind,stamp FROM palace_social WHERE dst=? AND kind IN ('flower','jade','fan','note0','note1','note2') ORDER BY stamp DESC LIMIT 30",me),
+ q("SELECT src,kind,stamp FROM palace_social WHERE dst=? AND kind IN ('flower','jade','fan','note0','note1','note2') ORDER BY stamp DESC,rowid DESC LIMIT 30",me),
  q("SELECT dst FROM palace_social WHERE src=? AND kind='friend' INTERSECT SELECT src FROM palace_social WHERE dst=? AND kind='friend'",me,me))
+ jobs.push(q("SELECT seller,buyer,item,lot,stamp FROM exchange107 WHERE (buyer=? OR seller=?) AND buyer IS NOT NULL AND item!='reward' ORDER BY lot DESC LIMIT 30",me,me),
+ q("SELECT count(*) received FROM palace_social WHERE dst=? AND kind IN ('flower','jade','fan','note0','note1','note2')",me))
  const res=await db.batch(jobs)
- const [account,f,j,p,lots,inbox,friends]=res.slice(-7).map(r=>r.results)
- return reply(200,{me,...account[0],inventory:[f[0],j[0],p[0]],lots,inbox,friends:friends.map(x=>x.dst),changed:jobs.length>7&&!!res[0].meta.changes})
+ const [account,f,j,p,lots,inbox,friends,history,counts]=res.slice(-9).map(r=>r.results)
+ return reply(200,{me,...account[0],inventory:[f[0],j[0],p[0]],history,received:counts[0].received,lots,inbox,friends:friends.map(x=>x.dst),changed:jobs.length>9&&!!res[0].meta.changes})
 }
+
+async function code108(id){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id)))).slice(0,6).map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()}

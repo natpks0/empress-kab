@@ -54,7 +54,7 @@ function lightBtn103(){
 let busy103=false
 async function lights103(send=false){
  if(busy103)return
- const t=tr48,title=t('เทศกาลโคมไฟ','Lantern Festival','灯会')
+ const t=tr48,title=t('วังออนไลน์','Online Palace','线上宫廷')
  busy103=true
  dlg.close();pop(title,'<span id="wait103">✧ … ✧</span>')
  const mark=document.getElementById('wait103')
@@ -68,12 +68,15 @@ async function lights103(send=false){
  if(!dlg.open||!mark.isConnected)return
  const rows=a.top.map((x,i)=>'<div class="row103"><b>0'+(i+1)+'　✧ '+x.alias+'</b><span>'+x.score+' 🏮</span></div>').join('')
  dlg.close()
- pop(title,t('รวมพลังทั้งวัง','Community goal','全服目标')+' · '+a.players+' '+t('คน','players','人'),
+ const unread=Math.max(0,a.received-Number(localStorage.getItem('ek.seen108.'+a.code)||0))
+ pop(title,'<span class="hall108"><b>✧ '+a.code+'</b><small>'+t('ผู้ร่วมเทศกาล','Festival guests','灯会参与者')+' · '+a.players+'</small></span>',
+ '<section class="menu108">'+
+ '<section class="pair106">'+btn('❖ '+t('ตลาดกลาง','Market','市场'),'shopUI107(0)')+btn((unread?'🔴 '+unread+' · ':'✉ ')+t('กล่องจดหมาย','Inbox','信箱'),'shopUI107(1)')+'</section>'+
+ '<section class="pair106">'+btn('♥ '+t('ประกวดชุด','Fashion','华服'),'seasonUI106(0)')+btn('⚔ '+t('ศึกตระกูล','Clan war','家族战'),'seasonUI106(1)')+'</section>'+
+ btn('❀ '+t('เพื่อนและตำหนัก','Friends and residences','好友与宫殿'),'court104()')+'</section><h4 class="gold108">🏮 '+t('เทศกาลโคมไฟ','Lantern Festival','灯会')+'</h4>'+
  '<section class="fest103">'+(a.added?'<i>🏮</i>':'')+'<strong>'+total+' / 100 '+(total>=100?'✦':'')+'</strong><progress max="100" value="'+total+'"></progress></section>'+
  '<section class="desk101">Guest '+a.alias+' · '+t('ของฉัน','Mine','我的')+' '+(a.score||0)+'<small>'+t('อันดับสัปดาห์นี้ · เริ่มใหม่วันจันทร์ UTC','Weekly top 5 · Monday UTC reset','本周前五 · 周一 UTC 重置')+'</small>'+rows+'</section>'+
- '<section class="pair106">'+btn('❖ '+t('ตลาดกลาง','Market','市场'),'shopUI107(0)')+btn('✉ '+t('กล่องจดหมาย','Inbox','信箱'),'shopUI107(1)')+'</section>'+
- '<section class="pair106">'+btn('♥ '+t('ประกวดชุด','Fashion','华服'),'seasonUI106(0)')+btn('⚔ '+t('ศึกตระกูล','Clan war','家族战'),'seasonUI106(1)')+'</section>'+
- btn('❀ '+t('เพื่อนและตำหนัก','Friends and residences','好友与宫殿'),'court104()')+(total>=100?btn('✦ '+t('รับตราโคมทอง','Claim lantern badge','领取金灯徽章'),'court104(1)',!a.score):'<small>'+t('ครบ 100 โคม ผู้ร่วมกิจกรรมรับตราโคมทอง','100 lights unlock a badge for contributors','满100盏参与者可领取徽章')+'</small>')+
+ ''+(total>=100?btn('✦ '+t('รับตราโคมทอง','Claim lantern badge','领取金灯徽章'),'court104(1)',!a.score):'<small>'+t('ครบ 100 โคม ผู้ร่วมกิจกรรมรับตราโคมทอง','100 lights unlock a badge for contributors','满100盏参与者可领取徽章')+'</small>')+
  btn('🏮 '+t('ปล่อยโคม','Release','放灯')+' · '+used+'/3','lights103(true)',used>=3)+
  '<small>'+t('วันละ 3 โคมต่อเบราว์เซอร์ · รีเซ็ต 00:00 UTC · แสดงรหัส Guest และคะแนนเมื่อร่วมกิจกรรม','3 per browser daily at 00:00 UTC · Joining displays guest ID and score','每个浏览器每日3盏 · UTC零点重置 · 参与后显示访客编号和分数')+'</small>'+btn('↻ '+t('อัปเดตอันดับ','Refresh','刷新'),'lights103()'))
  }catch{if(dlg.open&&mark.isConnected){dlg.close();pop(title,t('เชื่อมต่อไม่ได้ ลองตรวจยอดอีกครั้ง','Unable to connect. Check totals again.','连接失败，请刷新'),btn('↻','lights103()'))}}
@@ -104,7 +107,9 @@ async function court104(mode=0,to='',gift=0){
  const profile=x=>a.profiles.find(p=>p.code===x)||{face:0,room:0}
  const host=profile(a.guest)
  const icon=n=>'<span class="avatar105" style="background-position:'+((n%4)*100/3)+'% '+(Math.floor(n/4)*100/3)+'%"></span>'
- const header='<section class="fest103 room104 style105-'+host.room+'">'+icon(host.face)+'<b>'+a.guest+'</b><br>🌺 '+a.stats.flowers+'　💎 '+a.stats.jade+'　🪭 '+a.stats.fan+'　🏮 '+a.stats.badges+'</section>'
+ const relics=[['flowers','🌺',t('แจกันคราม','Blue porcelain','青花瓶')],['jade','💎',t('กระต่ายหยก','Jade rabbit','玉兔')],['fan','🪭',t('กระจกสำริด','Bronze mirror','铜镜')]]
+ const display=relics.map(([k,emoji,name],i)=>'<div class="piece108 '+(a.stats[k]?'owned108':'')+'"><i style="background-position:'+i*50+'% 0%"></i>'+name+'<small>'+(a.stats[k]?'✓':'0/1 '+emoji)+'</small></div>').join('')
+ const header='<section class="fest103 room104 style105-'+host.room+'">'+icon(host.face)+'<b>'+a.guest+'</b><br>🌺 '+a.stats.flowers+'　💎 '+a.stats.jade+'　🪭 '+a.stats.fan+'　🏮 '+a.stats.badges+'</section><section class="shelf108">'+display+'</section><small>'+t('รับของขวัญแต่ละชนิดครั้งแรกเพื่อปลดล็อกของแต่งตำหนักถาวร','First gift of each kind unlocks permanent decor','首次收到每类礼物解锁永久装饰')+'</small>'
  const edit='<details class="edit105"><summary>'+t('รูปตัวละครและตำหนัก','Portrait & room','头像与宫殿')+'</summary><section class="faces105">'+Array.from({length:16},(_,n)=>'<label><input type="radio" name="face105" value="'+n+'" '+(n===host.face?'checked':'')+'>'+icon(n)+'</label>').join('')+'</section><select id="room105">'+[t('ตำหนักทอง','Golden Hall','金殿'),t('สวนบุปผา','Flower Garden','花园'),t('ศาลาจันทร์','Moon Pavilion','月亭')].map((v,n)=>'<option value="'+n+'" '+(n===host.room?'selected':'')+'>'+v+'</option>').join('')+'</select>'+btn(t('บันทึก','Save','保存'),'court104(6)')+'</details>'
  const joined=a.seats.some(x=>x.mine)
  const party=(!visit||host.hosting)?'<section class="party105"><b>'+t('งานเลี้ยง','Banquet','宴会')+' · '+a.seats.length+'/6</b><div>'+a.seats.map(x=>icon(x.face)).join('')+'</div>'+
@@ -113,7 +118,7 @@ async function court104(mode=0,to='',gift=0){
  const note=mode===0||mode===3?'':a.changed?t('สำเร็จ','Done','成功'):t('ไม่มีการเปลี่ยนแปลง ตรวจรหัสหรือสิทธิ์อีกครั้ง','No change. Check code or eligibility.','未更改，请检查编号或资格')
  const list=(label,items,render)=>items.length?'<section class="desk101"><b>'+label+'</b>'+items.map(x=>'<div>'+x+render(x)+'</div>').join('')+'</section>':''
  dlg.close()
- pop(visit?t('เยี่ยมตำหนัก','Visit','拜访'):title,note,header+party+(visit?
+ pop(visit?t('เยี่ยมตำหนัก','Visit','拜访'):title,note,(mode===1&&a.changed?prize108("🏮"):"")+header+party+(visit?
  gifts+btn(home,'court104()'):edit+
  '<small>'+t('รหัสเพื่อนของคุณอยู่บนภาพ แชร์ให้เพื่อนเพิ่มได้ · ยอดบนภาพคือของขวัญที่เคยได้รับ · เพื่อนเห็นสถานะล่าสุด · ส่งของขวัญวันละ 1 ชิ้นต่อเพื่อน UTC','Share the code above. Friends see recent activity. One gift per friend per UTC day.','分享上方好友码，好友可见活跃状态，每人每天一份礼物 UTC')+'</small><input id="friend104" maxlength="12" placeholder="'+t('รหัสเพื่อน 12 ตัว','12-character friend code','12位好友码')+'">'+btn(t('เพิ่มเพื่อน','Add friend','添加好友'),'court104(2)')+
  list(t('คำขอ','Requests','请求'),a.requests,x=>action(t('ยอมรับ','Accept','接受'),2,x)+remove(x))+
@@ -190,9 +195,12 @@ async function shopUI107(tab,op='shop',choice,to){
  const act=(text,verb,i,disabled=false)=>btn(text,"shopUI107("+tab+",'"+verb+"',"+i+")",disabled)
  let h='<section class="banner107 '+(tab?'letter107':'')+'">'+a.me+'　❖ '+a.coins+' '+t('เหรียญตลาด','market coins','市币')+'</section>'
  if(tab){
+ localStorage.setItem('ek.seen108.'+a.me,String(a.received))
  h+=a.friends.length?'<section class="compose107"><select aria-label="Friend" id="recipient107">'+a.friends.map(x=>'<option>'+x+'</option>').join('')+'</select><select aria-label="Letter" id="note107">'+notes.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select>'+act(t('ส่งจดหมาย','Send letter','寄信'),'mail',0)+'</section>':btn(t('เพิ่มเพื่อน','Add friend','添加好友'),'court104()')
  h+='<small>'+t('ส่งได้วันละ 1 ฉบับต่อเพื่อน UTC · ของขวัญเข้าคลังตลาดอัตโนมัติ','One letter per friend per UTC day. Gifts go to market inventory.','每人每天一封 UTC · 礼物自动入库')+'</small><section class="desk101">'+(a.inbox.map(x=>'<div>'+x.src+' · '+new Date(x.stamp*86400000).toISOString().slice(0,10)+'<br>'+(names[x.kind]||'✉ '+notes[+x.kind.slice(-1)])+'</div>').join('')||t('ยังไม่มีจดหมายหรือของขวัญ','Inbox empty','暂无来信'))+'</section>'
  }else{
+ if(op==='bonus'&&a.changed)h+=prize108('✦ +20')
+ h+='<details class="edit105"><summary>'+t('ประวัติซื้อขาย','Trade history','交易记录')+' · '+a.history.length+'</summary>'+a.history.map(x=>'<div class="row103"><b>'+names[x.item]+'</b><span>'+(x.buyer===a.me?'−10 · '+x.seller:'+10 · '+x.buyer)+'</span></div>').join('')+'<small>'+t('เรียงตามเลขประกาศ · สูงสุด 30 รายการ','By listing number · up to 30 trades','按挂单号排序 · 最多30条')+'</small></details>'
  h+=act(a.claimed?t('รับรางวัลแล้ว','Claimed','已领取'):t('รับรางวัลสัปดาห์ก่อน +20','Last week +20','上周奖励 +20'),'bonus',0,!a.eligible||a.claimed)
  h+='<small>'+t('สำหรับผู้ส่งชุดหรือส่งกำลังสัปดาห์ก่อน · แยกจากทองเนื้อเรื่อง','For last week’s entrants or troops. Separate from story gold.','上周参赛或出兵可领 · 独立于剧情金币')+'</small>'
  h+='<section class="stock107">'+Object.values(names).map((x,i)=>'<div>'+x+'<br>× '+a.inventory[i].n+act(t('ขาย','Sell','卖')+' 10','sell',i,!a.inventory[i].n||a.inventory[i].listed)+'</div>').join('')+'</section><small>'+t('ขายได้ชนิดละ 1 ชิ้นต่อวัน UTC · ราคาคงที่ 10 เหรียญ','One sale per type per UTC day · 10 coins each','每类每天一件 UTC · 单价10')+'</small>'
@@ -202,3 +210,4 @@ async function shopUI107(tab,op='shop',choice,to){
  }catch{if(mark.isConnected&&dlg.open){dlg.close();pop(title,t('ตรวจการเชื่อมต่อและยอดล่าสุด','Check connection and balance','请检查连接和余额'),btn('↻','shopUI107('+tab+')'))}}
  finally{busy103=false}
 }
+function prize108(icon){return `<div class="prize108" role="status">✧　${icon}　✧</div>`}
