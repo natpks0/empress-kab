@@ -112,7 +112,7 @@ async function read47(file){
  import47=unpack47(await file.text())
  const v=import47
  dlg.close()
- pop(say('เลือกช่องปลายทาง','Select destination'),say('ผ่านแล้ว ','Completed ')+v.n+'/20 · '+say('ทอง ','Gold ')+v.g,records.map((x,i)=>btn(caption(i)+(x?' · '+x.n+'/20':say(' · ว่าง',' · Empty')),'restore47('+i+',false)',damaged.has(i))).join(''))
+ pop(say('เลือกช่องปลายทาง','Select destination'),say('ผ่านแล้ว ','Completed ')+label75(v)+' · '+say('ทอง ','Gold ')+v.g,records.map((x,i)=>btn(caption(i)+(x?' · '+label75(x):say(' · ว่าง',' · Empty')),'restore47('+i+',false)',damaged.has(i))).join(''))
  }catch{error47()}
 }
 function restore47(i,yes){
