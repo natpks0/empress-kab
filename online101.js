@@ -66,6 +66,7 @@ async function lights103(send=false){
  if(!r.ok)throw Error()
  const a=await r.json(),used=a.used||0,total=a.total||0
  if(!dlg.open||!mark.isConnected)return
+ mapState113=a
  const rows=a.top.map((x,i)=>'<div class="row103"><b>0'+(i+1)+'　✧ '+x.alias+'</b><span>'+x.score+' 🏮</span></div>').join('')
  dlg.close()
  const unread=Math.max(0,a.received-Number(localStorage.getItem('ek.seen108.'+a.code)||0))
@@ -329,18 +330,26 @@ async function hall111(cloud=0,op='',choice,to=''){
  h='<section class="banner107 league111">'+t('6 คน · เริ่มใหม่วันจันทร์ UTC','6 seats · Monday UTC reset','6人 · 周一 UTC 重置')+'</section><small>'+t('เลือกตระกูลเดียวต่อสัปดาห์ ทุกคนส่งบรรณาการได้วันละ 1 คะแนน รหัสเจ้าตระกูลจะแสดงในอันดับ','One house per week. Each member contributes one point daily. Leader codes are public.','每周一个家族，每人每天贡献一分。族长编号公开。')+'</small>'
  if(a.own)h+='<div class="gold108">'+name(a.own.name)+' · '+a.own.code+'<br>♟ '+a.own.members+'/6　✦ '+a.own.points+'</div>'+btn(a.today?t('ส่งวันนี้แล้ว','Sent today','今日已送'):t('ส่งบรรณาการ +1','Tribute +1','进贡 +1'),"hall111(0,'tribute')",a.today)
  else h+='<select id="name111">'+Array.from({length:16},(_,i)=>'<option value="'+i+'">'+name(i)+'</option>').join('')+'</select>'+btn(t('ก่อตั้งตระกูล','Found house','创建家族'),"hall111(0,'found')")+'<input id="code111" maxlength="12" placeholder="'+t('รหัสเจ้าตระกูล','Leader code','族长编号')+'">'+btn(t('เข้าร่วมด้วยรหัส','Join by code','输入编号加入'),"hall111(0,'enlist')")
- h+=room112(a)
+ h+=store113(a,name)+room112(a)
  h+='<h4 class="gold108">✦ TOP 10 ✦</h4>'+a.top.map((x,i)=>'<div class="desk101">'+(i+1)+' · '+name(x.name)+' · '+x.points+' ✦<small>'+x.code+'　'+x.members+'/6</small>'+(!a.own&&!x.locked&&x.members<6?btn(t('เข้าร่วม','Join','加入'),"hall111(0,'enlist',0,'"+x.code+"')"):'')+'</div>').join('')
  }
  dlg.close();pop(title,!op?'':a.changed?t('สำเร็จ','Done','成功'):t('ไม่สำเร็จ ตรวจข้อมูลล่าสุด','No change. Check current data.','未更改，请检查数据'),h+btn('↻ '+title,'hall111('+cloud+')')+btn('🏮 '+t('กลับ','Back','返回'),'lights103()'))
  }catch{if(mark.isConnected&&dlg.open){dlg.close();pop(title,t('ตรวจการเชื่อมต่อหรือไฟล์','Check network or file','检查网络或文件'),btn('↻','lights103()'))}}
  finally{busy103=false}
 }
+let mapState113={},sun113=null
+function icon113(n){
+ return n>=16?art111(n-16,'avatar105'):'<span class="avatar105" style="background-position:'+(n%4*100/3)+'% '+Math.floor(n/4)*100/3+'%"></span>'
+}
 function map112(){
+ const a=mapState113,day=sun113??(new Date().getHours()>=6&&new Date().getHours()<18)
+ const party=[a.face??0,...(a.companions?a.companions.split(',').map(Number):[])]
+ const deco=String(a.decor||'').split(',').map(n=>['','🌸','🏮','✨'][+n]).join('')
+
  const t=tr48
  const spots=[[t('ศึกตระกูล','Clan war','家族战'),'seasonUI106(1)'],[t('ลีกตระกูล','League','联赛'),'hall111()'],[t('ประกวดชุด','Fashion','华服'),'seasonUI106(0)'],[t('ตลาดกลาง','Market','市场'),'shopUI107(0)'],[t('เยี่ยมสหาย','Friends','好友'),'court104()']]
  dlg.close()
- pop(t('แผนที่วังหลวง','Palace map','皇宫地图'),t('แตะสถานที่เพื่อเดินทาง','Choose a destination','选择目的地'),'<div class="city112">'+spots.map(([name,action])=>btn(name,action)).join('')+'<i aria-hidden="true">✧</i></div>'+btn('🏮 '+t('กลับวังออนไลน์','Back','返回'),'lights103()'))
+ pop(t('แผนที่วังหลวง','Palace map','皇宫地图'),t('แตะสถานที่เพื่อเดินทาง','Choose a destination','选择目的地'),'<div class="city112 '+(day?'day113':'night113')+'">'+spots.map(([name,action])=>btn(name,action)).join('')+'<i aria-hidden="true">✧</i><span class="party113">'+party.map(icon113).join('')+'</span><span class="decor113">'+deco+'</span></div><small>'+t('กรอบทองคือคุณ · สมาชิกตระกูล','Gold marks you · House members','金框代表你 · 家族成员')+'</small>'+btn(day?t('☾ ชมยามค่ำ','☾ Night','夜景'):t('☀ ชมยามเช้า','☀ Day','日景'),'sun113='+!day+';map112()')+btn('🏮 '+t('กลับวังออนไลน์','Back','返回'),'lights103()'))
 }
 function room112(a){
  const t=tr48
@@ -355,4 +364,12 @@ function room112(a){
  team+=a.members.map(m=>'<div class="member112">'+(m.face>=16?art111(m.face-16,'avatar105'):'<span class="avatar105" style="background-position:'+(m.face%4*100/3)+'% '+Math.floor(m.face/4)*100/3+'%"></span>')+'<b>'+(a.own.code===m.player?'♜ ':'')+m.player+'</b><span>✦ '+m.points+'</span></div>').join('')
  if(a.me===a.own.code)team+=btn(a.own.locked?t('เปิดรับสมาชิก','Open membership','开放加入'):t('ปิดรับสมาชิก','Close membership','停止加入'),"hall111(0,'"+(a.own.locked?'unlock':'lock')+"')")
  return team+'</section>'+h
+}
+function store113(a,name){
+ const t=tr48
+ let h=''
+ if(!a.own&&a.invites.length)h='<h4 class="gold108">'+t('คำเชิญประจำสัปดาห์','Weekly invitations','本周邀请')+'</h4>'+a.invites.map(x=>btn(name(x.name)+' · '+x.code+' '+x.members+'/6 ›',"hall111(0,'enlist',0,'"+x.code+"')",!!x.locked||x.members>=6)).join('')
+ if(a.own?.code===a.me&&!a.own.locked&&a.members.length<6)h+='<details class="edit105"><summary>'+t('เชิญเพื่อน','Invite friends','邀请好友')+'</summary>'+(a.eligible.map(x=>btn('✉ '+x.dst,"hall111(0,'invite',0,'"+x.dst+"')")).join('')||t('ไม่มีเพื่อนที่เชิญเพิ่มได้','No eligible friends','暂无可邀请好友'))+'</details>'
+ const items=[t('🌸 บุปผา','🌸 Blossom','🌸 花'),t('🏮 โคมแดง','🏮 Lantern','🏮 红灯'),t('✨ แสงดาว','✨ Stars','✨ 星光')]
+ return h+'<details class="edit105"><summary>'+t('ร้านตระกูล','House shop','家族商店')+' · ✦ '+a.balance+'</summary><small>'+t('ส่งบรรณาการ 1 ครั้ง ได้ 1 ตรา เก็บข้ามสัปดาห์ แลกของแต่งแผนที่ถาวร','One seal per tribute. Seals carry over. Redeem permanent map ornaments.','每次进贡得一枚印记，可累计兑换永久地图装饰。')+'</small>'+items.map((x,i)=>btn(x+(a.decor.includes(i+1)?' ✓':' · ✦ '+(i+1)),"hall111(0,'exchange',"+(i+1)+")",a.balance<i+1||a.decor.includes(i+1))).join('')+'</details>'
 }

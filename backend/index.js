@@ -33,14 +33,14 @@ async function lights(db,sql,id,action,now){
  sql('SELECT SUM(n) score,SUM(CASE WHEN day=? THEN n ELSE 0 END) used FROM lights WHERE day>=? AND guest=?',day,week,id),
  sql('SELECT upper(substr(guest,1,8)) alias,SUM(n) score FROM lights WHERE day>=? GROUP BY guest ORDER BY score DESC,guest LIMIT 5',week))
  const code=await code108(id)
- queries.unshift(sql("SELECT count(*) received FROM palace_social WHERE dst=? AND kind IN ('flower','jade','fan','note0','note1','note2')",code))
+ queries.unshift(sql("SELECT (SELECT group_concat(coalesce(h.face,0)) FROM seasons m LEFT JOIN hosts h ON h.code=m.player WHERE m.period=? AND m.kind='member' AND m.player<>? AND m.choice=(SELECT choice FROM seasons WHERE period=? AND player=? AND kind='member')) companions,(SELECT face FROM hosts WHERE code=?) face,(SELECT group_concat(choice) FROM seasons WHERE player=? AND kind='decor') decor,count(*) received FROM palace_social WHERE dst=? AND kind IN ('flower','jade','fan','note0','note1','note2')",week,code,week,code,code,code,code))
  const results=await db.batch(queries)
  const [all,me,top]=results.slice(-3)
- return reply(200,{code,received:results[0].results[0].received,alias,...all.results[0],...me.results[0],top:top.results,added:action==='light'&&results[2].meta.changes===1})
+ return reply(200,{code,...results[0].results[0],alias,...all.results[0],...me.results[0],top:top.results,added:action==='light'&&results[2].meta.changes===1})
 }
 async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  const me=await code108(id)
- if(['league','found','enlist','tribute','lock','unlock','teamBonus','rankBonus'].includes(op))return league111(db,q,me,day,week,op,to,choice)
+ if(['invite','exchange','league','found','enlist','tribute','lock','unlock','teamBonus','rankBonus'].includes(op))return league111(db,q,me,day,week,op,to,choice)
  if(['cloud','upload'].includes(op))return cloud111(db,q,id,op,choice)
  if(["hub","publish","hide","find","like","daily"].includes(op))return hub109(db,q,id,me,day,week,op,to)
  if(['shop','sell','buy','cancel','mail','bonus'].includes(op))return shop107(db,q,me,day,week,op,choice,to)
@@ -171,14 +171,27 @@ async function league111(db,q,me,day,week,op,to,choice){
  const args=[week-7,week,me,week-7,week]
  if(op==='rankBonus')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'rankBonus',?,'15' FROM ("+prior+") WHERE place<=10",week,me,...args))
  if(op==='teamBonus')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'teamBonus',?,'5' FROM seasons WHERE kind='tribute' AND period>=? AND choice IN (SELECT choice FROM seasons WHERE kind='tribute' AND period>=? AND player=?) GROUP BY choice HAVING count(*)>=6 AND count(DISTINCT player)>=2",week,me,week,week,me))
+ const mutual="SELECT dst FROM palace_social WHERE src=? AND kind='friend' INTERSECT SELECT src FROM palace_social WHERE dst=? AND kind='friend'"
+ const purse="SELECT count(*)-(SELECT coalesce(sum(CAST(choice AS INTEGER)),0) FROM seasons WHERE player=? AND kind='decor') balance FROM seasons WHERE player=? AND kind='tribute'"
+ if(op==='exchange'){
+ if(![1,2,3].includes(choice))return reply(400)
+ jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'decor',?,? FROM ("+purse+") WHERE balance>=?",choice,me,String(choice),me,me,choice))
+ }
+ if(op==='invite'){
+ if(typeof to!=='string'||!/^[A-F0-9]{12}$/.test(to)||to===me)return reply(400)
+ jobs.push(q("INSERT OR IGNORE INTO palace_social SELECT ?,?,'invite',? WHERE ? IN ("+mutual+") AND EXISTS(SELECT 1 FROM seasons WHERE period=? AND kind='team' AND player=?) AND NOT EXISTS(SELECT 1 FROM seasons WHERE period=? AND ((kind='member' AND player=?) OR (kind='locked' AND player=?))) AND (SELECT count(*) FROM seasons WHERE period=? AND kind='member' AND choice=?)<6",me,to,week,to,me,me,week,me,week,to,me,week,me))
+ }
  const changed=jobs.length
  jobs.push(q(board+" ORDER BY points DESC,code LIMIT 10",week,week,week),q(board+" AND t.player=(SELECT choice FROM seasons WHERE player=? AND period=t.period AND kind='member')",week,week,week,me),
  q("SELECT kind FROM seasons WHERE player=? AND ((kind='tribute' AND period=?) OR (kind IN ('rankBonus','teamBonus') AND period=?))",me,day,week),
  q("SELECT m.player,coalesce(h.face,0) face,(SELECT count(*) FROM seasons WHERE player=m.player AND kind='tribute' AND period>=?) points FROM seasons m LEFT JOIN hosts h ON h.code=m.player WHERE m.period=? AND m.kind='member' AND m.choice=(SELECT choice FROM seasons WHERE player=? AND kind='member' AND period=?) ORDER BY points DESC,m.player",week,week,me,week),q(prior,...args))
+ jobs.push(q(purse,me,me),q("SELECT choice FROM seasons WHERE kind='decor' AND player=?",me),
+ q("SELECT dst FROM ("+mutual+") WHERE dst NOT IN (SELECT player FROM seasons WHERE period=? AND kind='member') AND dst NOT IN (SELECT dst FROM palace_social WHERE src=? AND kind='invite' AND stamp=?)",me,me,week,me,week),
+ q(board+" AND t.player IN (SELECT src FROM palace_social WHERE kind='invite' AND dst=? AND stamp=?) AND t.player IN ("+mutual+")",week,week,week,me,week,me,me))
  const rows=await db.batch(jobs)
- const [top,own,status,members,last]=rows.slice(-5).map(r=>r.results)
+ const [top,own,status,members,last,pocket,decor,eligible,invites]=rows.slice(-9).map(r=>r.results)
  const flags=status.map(x=>x.kind)
- return reply(200,{me,top,own:own[0],members,place:last[0]?.place,flags,today:flags.includes('tribute'),changed:!!changed&&!!rows[0].meta.changes})
+ return reply(200,{me,balance:pocket[0].balance,decor:decor.map(x=>+x.choice),eligible,invites,top,own:own[0],members,place:last[0]?.place,flags,today:flags.includes('tribute'),changed:!!changed&&!!rows[0].meta.changes})
 }
 async function cloud111(db,q,id,op,choice){
  const now=Date.now(),cutoff=now-30*86400000
