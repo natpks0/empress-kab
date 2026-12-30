@@ -40,7 +40,7 @@ async function lights(db,sql,id,action,now){
 }
 async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  const me=await code108(id)
- if(['league','found','enlist','tribute'].includes(op))return league111(db,q,me,day,week,op,to,choice)
+ if(['league','found','enlist','tribute','lock','unlock','teamBonus','rankBonus'].includes(op))return league111(db,q,me,day,week,op,to,choice)
  if(['cloud','upload'].includes(op))return cloud111(db,q,id,op,choice)
  if(["hub","publish","hide","find","like","daily"].includes(op))return hub109(db,q,id,me,day,week,op,to)
  if(['shop','sell','buy','cancel','mail','bonus'].includes(op))return shop107(db,q,me,day,week,op,choice,to)
@@ -103,7 +103,7 @@ async function season106(db,q,me,day,week,op,v){
 }
 async function shop107(db,q,me,day,week,op,v,to){
  const jobs=[],items=['flower','jade','fan']
- const money="30+10*(SELECT count(*) FROM exchange107 WHERE seller=? AND buyer IS NOT NULL AND item!='reward')-10*(SELECT count(*) FROM exchange107 WHERE buyer=? AND item!='reward')+20*(SELECT count(*) FROM exchange107 WHERE seller=? AND item='reward')+5*(SELECT count(*) FROM palace_social WHERE src=? AND kind='daily')"
+ const money="30+10*(SELECT count(*) FROM exchange107 WHERE seller=? AND buyer IS NOT NULL AND item!='reward')-10*(SELECT count(*) FROM exchange107 WHERE buyer=? AND item!='reward')+20*(SELECT count(*) FROM exchange107 WHERE seller=? AND item='reward')+5*(SELECT count(*) FROM palace_social WHERE src=? AND kind='daily')+(SELECT coalesce(sum(CASE kind WHEN 'rankBonus' THEN 15 ELSE 5 END),0) FROM seasons WHERE player=? AND kind IN ('teamBonus','rankBonus'))"
  const stock="(SELECT count(*) FROM palace_social WHERE dst=? AND kind=?)+(SELECT count(*) FROM exchange107 WHERE buyer=? AND item=?)-(SELECT count(*) FROM exchange107 WHERE seller=? AND item=?)"
  const args=i=>[me,i,me,i,me,i]
  if(op==='sell'){
@@ -113,7 +113,7 @@ async function shop107(db,q,me,day,week,op,v,to){
  }
  if(op==='buy'||op==='cancel'){
  if(!Number.isSafeInteger(v)||v<1)return reply(400)
- jobs.push(op==='buy'?q("UPDATE exchange107 SET buyer=? WHERE lot=? AND seller<>? AND buyer IS NULL AND "+money+">=10",me,v,me,me,me,me,me):q("DELETE FROM exchange107 WHERE seller=? AND lot=? AND buyer IS NULL",me,v))
+ jobs.push(op==='buy'?q("UPDATE exchange107 SET buyer=? WHERE lot=? AND seller<>? AND buyer IS NULL AND "+money+">=10",me,v,me,me,me,me,me,me):q("DELETE FROM exchange107 WHERE seller=? AND lot=? AND buyer IS NULL",me,v))
  }
  if(op==='mail'){
  if(![0,1,2].includes(v)||typeof to!=='string'||!/^[0-9A-F]{12}$/.test(to)||to===me)return reply(400)
@@ -121,7 +121,7 @@ async function shop107(db,q,me,day,week,op,v,to){
  }
  const eligible="EXISTS(SELECT 1 FROM seasons WHERE player=? AND period>=? AND period<? AND kind IN ('enter','march'))"
  if(op==='bonus')jobs.push(q("INSERT OR IGNORE INTO exchange107(seller,item,buyer,stamp) SELECT ?,'reward',?,? WHERE "+eligible,me,me,week,me,week-7,week))
- jobs.push(q("SELECT "+money+" coins,"+eligible+" eligible,EXISTS(SELECT 1 FROM exchange107 WHERE seller=? AND item='reward' AND stamp=?) claimed",me,me,me,me,me,week-7,week,me,week),
+ jobs.push(q("SELECT "+money+" coins,"+eligible+" eligible,EXISTS(SELECT 1 FROM exchange107 WHERE seller=? AND item='reward' AND stamp=?) claimed",me,me,me,me,me,me,week-7,week,me,week),
  ...items.map(i=>q("SELECT "+stock+" n, EXISTS(SELECT 1 FROM exchange107 WHERE seller=? AND item=? AND stamp=?) listed",...args(i),me,i,day)),
  q("SELECT lot,seller,item FROM exchange107 WHERE buyer IS NULL ORDER BY seller=? DESC,lot DESC LIMIT 30",me),
  q("SELECT src,kind,stamp FROM palace_social WHERE dst=? AND kind IN ('flower','jade','fan','note0','note1','note2') ORDER BY stamp DESC,rowid DESC LIMIT 30",me),
@@ -161,15 +161,24 @@ async function league111(db,q,me,day,week,op,to,choice){
  }
  if(op==='enlist'){
  if(typeof to!=='string'||!/^[A-F0-9]{12}$/.test(to))return reply(400)
- jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'member',?,player FROM seasons WHERE kind='team' AND period=? AND player=? AND (SELECT count(*) FROM seasons WHERE period=? AND kind='member' AND choice=?)<6",week,me,week,to,week,to))
+ jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'member',?,player FROM seasons WHERE kind='team' AND period=? AND player=? AND NOT EXISTS(SELECT 1 FROM seasons WHERE period=? AND kind='locked' AND player=?) AND (SELECT count(*) FROM seasons WHERE period=? AND kind='member' AND choice=?)<6",week,me,week,to,week,to,week,to))
  }
  if(op==='tribute')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'tribute',?,choice FROM seasons WHERE period=? AND kind='member' AND player=?",day,me,week,me))
- const board="SELECT t.player code,t.choice name,(SELECT count(*) FROM seasons WHERE period=? AND kind='member' AND choice=t.player) members,(SELECT count(*) FROM seasons WHERE period>=? AND kind='tribute' AND choice=t.player) points FROM seasons t WHERE t.period=? AND t.kind='team'"
+ const board="SELECT t.player code,t.choice name,EXISTS(SELECT 1 FROM seasons WHERE player=t.player AND period=t.period AND kind='locked') locked,(SELECT count(*) FROM seasons WHERE period=? AND kind='member' AND choice=t.player) members,(SELECT count(*) FROM seasons WHERE period>=? AND kind='tribute' AND choice=t.player) points FROM seasons t WHERE t.period=? AND t.kind='team'"
+ if(op==='lock')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'locked',player,'1' FROM seasons WHERE period=? AND kind='team' AND player=?",week,week,me))
+ if(op==='unlock')jobs.push(q("DELETE FROM seasons WHERE period=? AND kind='locked' AND player=?",week,me))
+ const prior="WITH scores AS (SELECT choice code,count(*) points FROM seasons WHERE kind='tribute' AND period>=? AND period<? GROUP BY choice), ranks AS (SELECT code,row_number() OVER (ORDER BY points DESC,code) place FROM scores) SELECT place FROM ranks WHERE code IN (SELECT choice FROM seasons WHERE player=? AND kind='tribute' AND period>=? AND period<?)"
+ const args=[week-7,week,me,week-7,week]
+ if(op==='rankBonus')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'rankBonus',?,'15' FROM ("+prior+") WHERE place<=10",week,me,...args))
+ if(op==='teamBonus')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'teamBonus',?,'5' FROM seasons WHERE kind='tribute' AND period>=? AND choice IN (SELECT choice FROM seasons WHERE kind='tribute' AND period>=? AND player=?) GROUP BY choice HAVING count(*)>=6 AND count(DISTINCT player)>=2",week,me,week,week,me))
  const changed=jobs.length
- jobs.push(q(board+" ORDER BY points DESC,code LIMIT 10",week,week,week),q(board+" AND t.player=(SELECT choice FROM seasons WHERE player=? AND period=? AND kind='member')",week,week,week,me,week),q("SELECT player FROM seasons WHERE kind='tribute' AND period=? AND player=?",day,me))
+ jobs.push(q(board+" ORDER BY points DESC,code LIMIT 10",week,week,week),q(board+" AND t.player=(SELECT choice FROM seasons WHERE player=? AND period=t.period AND kind='member')",week,week,week,me),
+ q("SELECT kind FROM seasons WHERE player=? AND ((kind='tribute' AND period=?) OR (kind IN ('rankBonus','teamBonus') AND period=?))",me,day,week),
+ q("SELECT m.player,coalesce(h.face,0) face,(SELECT count(*) FROM seasons WHERE player=m.player AND kind='tribute' AND period>=?) points FROM seasons m LEFT JOIN hosts h ON h.code=m.player WHERE m.period=? AND m.kind='member' AND m.choice=(SELECT choice FROM seasons WHERE player=? AND kind='member' AND period=?) ORDER BY points DESC,m.player",week,week,me,week),q(prior,...args))
  const rows=await db.batch(jobs)
- const [top,own,today]=rows.slice(-3).map(r=>r.results)
- return reply(200,{top,own:own[0],today:!!today.length,changed:!!changed&&!!rows[0].meta.changes})
+ const [top,own,status,members,last]=rows.slice(-5).map(r=>r.results)
+ const flags=status.map(x=>x.kind)
+ return reply(200,{me,top,own:own[0],members,place:last[0]?.place,flags,today:flags.includes('tribute'),changed:!!changed&&!!rows[0].meta.changes})
 }
 async function cloud111(db,q,id,op,choice){
  const now=Date.now(),cutoff=now-30*86400000
