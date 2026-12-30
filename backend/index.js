@@ -40,6 +40,22 @@ async function lights(db,sql,id,action,now){
 }
 async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  const me=await code108(id)
+ if(op==='plaza'){
+ const now=Date.now(),jobs=[q("DELETE FROM palace_social WHERE kind='plaza' AND stamp<=?",now)]
+ if(choice===1){
+ jobs.push(q("INSERT OR IGNORE INTO palace_social VALUES(?,?,'home',0)",me,me),
+ q("DELETE FROM palace_social WHERE kind='plaza' AND src=?",me),
+ q("INSERT INTO palace_social VALUES(?,?,'plaza',?)",me,me,now+300000))
+ }else if(choice===2)jobs.push(q("DELETE FROM palace_social WHERE kind='plaza' AND src=?",me))
+ jobs.push(q(`SELECT p.src code,coalesce(h.face,0) face,
+ EXISTS(SELECT 1 FROM palace_social WHERE kind='friend' AND src=? AND dst=p.src) sent,
+ EXISTS(SELECT 1 FROM palace_social WHERE kind='friend' AND dst=? AND src=p.src) incoming
+ FROM palace_social p LEFT JOIN hosts h ON h.code=p.src
+ WHERE p.kind='plaza' AND p.src<>? AND p.stamp>? ORDER BY (sent AND incoming) DESC,p.stamp DESC LIMIT 12`,me,me,me,now),
+ q("SELECT EXISTS(SELECT 1 FROM palace_social WHERE kind='plaza' AND src=? AND stamp>?) visible,coalesce(sum(n),0) total,coalesce(sum(CASE WHEN guest=? AND day=? THEN n ELSE 0 END),0) used FROM lights WHERE day>=?",me,now,id,day,week))
+ const [guests,stats]=(await db.batch(jobs)).slice(-2)
+ return reply(200,{guests:guests.results,...stats.results[0]})
+ }
  if(op==='travel'||op==='unlockBox'||op==='star'){
  if(!Number.isInteger(choice)||choice<0||choice>=(op==='travel'?5:3))return reply(400)
  const cycle=Math.floor(week/7)%3

@@ -81,7 +81,7 @@ async function lights103(send=false){
  '<section class="desk101">Guest '+a.alias+' · '+t('ของฉัน','Mine','我的')+' '+(a.score||0)+'<small>'+t('อันดับสัปดาห์นี้ · เริ่มใหม่วันจันทร์ UTC','Weekly top 5 · Monday UTC reset','本周前五 · 周一 UTC 重置')+'</small>'+rows+'</section>'+
  ''+(total>=100?btn('✦ '+t('รับตราโคมทอง','Claim lantern badge','领取金灯徽章'),'court104(1)',!a.score):'<small>'+t('ครบ 100 โคม ผู้ร่วมกิจกรรมรับตราโคมทอง','100 lights unlock a badge for contributors','满100盏参与者可领取徽章')+'</small>')+
  btn('🏮 '+t('ปล่อยโคม','Release','放灯')+' · '+used+'/3','lights103(true)',used>=3)+
- '<small>'+t('วันละ 3 โคมต่อเบราว์เซอร์ · รีเซ็ต 00:00 UTC · แสดงรหัส Guest และคะแนนเมื่อร่วมกิจกรรม','3 per browser daily at 00:00 UTC · Joining displays guest ID and score','每个浏览器每日3盏 · UTC零点重置 · 参与后显示访客编号和分数')+'</small>'+btn('↻ '+t('อัปเดตอันดับ','Refresh','刷新'),'lights103()'))
+ '<small>'+t('วันละ 3 โคมต่อเบราว์เซอร์ · รีเซ็ต 00:00 UTC · แสดงรหัส Guest และคะแนนเมื่อร่วมกิจกรรม','3 per browser daily at 00:00 UTC · Joining displays guest ID and score','每个浏览器每日3盏 · UTC零点重置 · 参与后显示访客编号和分数')+'</small>'+btn(t('ลานเทศกาล','Festival plaza','灯会广场'),'plaza116()')+btn('↻ '+t('อัปเดตอันดับ','Refresh','刷新'),'lights103()'))
  }catch{if(dlg.open&&mark.isConnected){dlg.close();pop(title,t('เชื่อมต่อไม่ได้ ลองตรวจยอดอีกครั้ง','Unable to connect. Check totals again.','连接失败，请刷新'),btn('↻','lights103()'))}}
  finally{busy103=false}
 }
@@ -126,7 +126,7 @@ async function court104(mode=0,to='',gift=0){
  '<small>'+t('รหัสเพื่อนของคุณอยู่บนภาพ แชร์ให้เพื่อนเพิ่มได้ · ยอดบนภาพคือของขวัญที่เคยได้รับ · เพื่อนเห็นสถานะล่าสุด · ส่งของขวัญวันละ 1 ชิ้นต่อเพื่อน UTC','Share the code above. Friends see recent activity. One gift per friend per UTC day.','分享上方好友码，好友可见活跃状态，每人每天一份礼物 UTC')+'</small><input id="friend104" maxlength="12" placeholder="'+t('รหัสเพื่อน 12 ตัว','12-character friend code','12位好友码')+'">'+btn(t('เพิ่มเพื่อน','Add friend','添加好友'),'court104(2)')+
  list(t('คำขอ','Requests','请求'),a.requests,x=>action(t('ยอมรับ','Accept','接受'),2,x)+remove(x))+
  list(title,a.friends,x=>icon(profile(x).face)+(profile(x).recent?t('🟢 ใช้งานใน 5 นาที','🟢 Active within 5 min','🟢 5分钟内活跃'):'')+(profile(x).hosting?' 🥂':'')+action(t('เยี่ยมชม','Visit','拜访'),3,x)+remove(x))+
- list(t('รอตอบรับ','Pending','等待'),a.pending,remove)+btn('↻ '+home,'court104()'))+btn('🏮 '+t('เทศกาล','Festival','灯会'),'lights103()'))
+ list(t('รอตอบรับ','Pending','等待'),a.pending,remove)+btn('↻ '+home,'court104()'))+btn('🏮 '+t('ลานเทศกาล','Festival plaza','灯会广场'),'plaza116()')+btn(t('กลับวังออนไลน์','Back','返回'),'lights103()'))
  }catch{if(mark.isConnected&&dlg.open){dlg.close();pop(title,t('ตรวจรหัสหรือการเชื่อมต่อ','Check code or connection','请检查编号或连接'),btn('↻','court104()'))}}
  finally{busy103=false}
 }
@@ -363,7 +363,7 @@ function map112(){
  const map='<div class="city112 '+(moving?'motion114 ':'')+(day?'day113':'night113')+'">'+spots.map(([name],i)=>btn((seen.includes('site'+i)?'✓ ':'')+name,'travel114('+i+')')).join('')+'<span class="weather114 '+weather+'114" aria-hidden="true">'+drops+'</span><span class="decor113">'+deco+'</span><span id="walker114" style="left:'+xy[0]+'%;top:'+xy[1]+'%"><span class="sprite115"></span></span>'+people115()+'</div>'
  const mission='<div class="quest114">'+(stop114>=0&&seen.includes('site'+stop114)?'<strong>✧ '+clue114()[stop114]+'</strong>':'')+t('สำรวจวัง','Explore','探索')+' · '+n+'/5　'+(n===5?btn(seen.includes('secret')?t('ศาลาลับ ✓','Pavilion ✓','秘亭 ✓'):t('เปิดศาลาลับ','Secret pavilion','开启秘亭'),'box114()'):t('ครบ 5 จุดเปิดศาลาลับ','Visit 5 sites to unlock','探索五处解锁秘亭'))+'</div>'
  const entry=stop114>=0?btn(spots[stop114][0]+' ›',spots[stop114][1]):''
- pop(t('แผนที่วังหลวง','Palace map','皇宫地图'),t('แตะจุดหมาย · เริ่มใหม่วันจันทร์ UTC','Tap to travel · Monday UTC reset','点击前往 · 周一 UTC 重置'),map+mission+entry+extra115(day,n)+'<section class="pair106">'+btn(day?'☾ '+t('ยามค่ำ','Night','夜景'):'☀ '+t('ยามเช้า','Day','日景'),'sun113='+!day+';map112()')+btn('☁ '+weatherName(),'sky114()')+'</section><div class="party114">'+party.map(icon113).join('')+'</div>'+btn('🏮 '+t('กลับวังออนไลน์','Back','返回'),'lights103()'))
+ pop(t('แผนที่วังหลวง','Palace map','皇宫地图'),t('แตะจุดหมาย · เริ่มใหม่วันจันทร์ UTC','Tap to travel · Monday UTC reset','点击前往 · 周一 UTC 重置'),map+mission+entry+btn('🏮 '+t('ลานเทศกาล · พบผู้เล่น','Festival plaza · Meet players','灯会广场 · 遇见玩家'),'plaza116()')+extra115(day,n)+'<section class="pair106">'+btn(day?'☾ '+t('ยามค่ำ','Night','夜景'):'☀ '+t('ยามเช้า','Day','日景'),'sun113='+!day+';map112()')+btn('☁ '+weatherName(),'sky114()')+'</section><div class="party114">'+party.map(icon113).join('')+'</div>'+btn('🏮 '+t('กลับวังออนไลน์','Back','返回'),'lights103()'))
 }
 function room112(a){
  const t=tr48
@@ -471,5 +471,31 @@ async function answer115(i,b){
  stars115(trail114().includes('star')?tr48('อ่านแผนดาวสำเร็จ','Star chart solved','解开星图'):tr48('ลองแบ่งเป็นกลุ่มละ 3 ดวง','Try groups of three','试着每组三个'))
  if(a.changed)signalFX('jade','rose')
  }catch{if(b.isConnected&&dlg.open)stars115(tr48('ตรวจการเชื่อมต่อ','Check connection','检查网络'))}
+ finally{busy103=false}
+}
+
+async function plaza116(choice=0){
+ if(busy103)return
+ const t=tr48,title=t('ลานเทศกาล','Festival plaza','灯会广场')
+ busy103=true
+ dlg.close();pop(title,'<span id="wait116">✧ … ✧</span>')
+ const mark=document.getElementById('wait116')
+ try{
+ const a=await visit114('plaza',choice)
+ if(!mark.isConnected||!dlg.open)return
+ const guests=a.guests.map(g=>{
+ const friend=g.sent&&g.incoming
+ const label=friend?t('เยี่ยม · ส่งของขวัญ','Visit · Gift','拜访 · 送礼'):g.sent?t('รอตอบรับ','Pending','待确认'):g.incoming?t('รับเป็นสหาย','Accept','接受'):t('เพิ่มสหาย','Add friend','添加好友')
+ return '<div class="guest116">'+icon113(g.face)+'<b>'+g.code+'</b>'+btn(label,"court104("+(friend?3:2)+",'"+g.code+"')",!!g.sent&&!friend)+'</div>'
+ }).join('')
+ dlg.close()
+ pop(title,t('ผู้ที่เลือกแสดงตัวใน 5 นาทีที่ผ่านมา','Players who opted in within 5 minutes','五分钟内主动现身的玩家'),
+ '<section class="lantern116"><b>🏮 '+t('โคมรวมประจำสัปดาห์','Weekly community lanterns','本周共同点灯')+' · '+a.total+'</b><progress max="100" value="'+Math.min(a.total,100)+'"></progress>'+
+ (a.total>=100?t('✧ จุดโคมครบ 100 ดวงแล้ว','✧ 100 lanterns lit!','✧ 已点亮一百盏灯'):t('เป้าหมาย 100 ดวง','Goal · 100','目标 100'))+
+ (a.total>=100?btn(t('รับตราโคมทอง','Claim badge','领取金灯徽章'),'court104(1)'):'')+'<small>'+t('จุดโคมแล้วจะแสดงรหัส Guest และคะแนน · วันละ 3 ดวง','Lighting shows guest ID and score · 3 daily','点灯公开访客编号与分数 · 每日三盏')+'</small>'+btn(t('ร่วมจุดโคม','Light a lantern','点灯')+' · '+a.used+'/3','lights103(true)',a.used>=3)+'</section>'+
+ (guests||'<p>'+t('ยังไม่มีผู้แสดงตัว ชวนสหายมาพบกันที่นี่','No visitors yet. Invite a friend.','暂无访客，邀请好友来吧')+'</p>')+
+ '<small>'+t('แสดงรูปและรหัสเพื่อนแก่ทุกคน 5 นาที · เยี่ยมและส่งของได้เมื่อตอบรับกันแล้ว','Show portrait and code publicly for 5 minutes. Only friends can visit and send gifts.','公开头像和好友码五分钟，互为好友后可拜访送礼')+'</small>'+
+ '<section class="pair106">'+(a.visible?btn(t('ซ่อนตัวทันที','Hide now','立即隐藏'),'plaza116(2)'):btn(t('แสดงตัว 5 นาที','Show for 5 min','现身五分钟'),'plaza116(1)'))+btn(t('↻ อัปเดต','↻ Refresh','↻ 刷新'),'plaza116()')+'</section>'+btn(t('กลับแผนที่','Map','地图'),'map112()'))
+ }catch{if(mark.isConnected&&dlg.open){dlg.close();pop(title,t('โหลดลานเทศกาลไม่ได้','Plaza unavailable','广场暂不可用'),btn('↻','plaza116()')+btn(t('แผนที่','Map','地图'),'map112()'))}}
  finally{busy103=false}
 }
