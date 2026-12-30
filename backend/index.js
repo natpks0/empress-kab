@@ -33,20 +33,21 @@ async function lights(db,sql,id,action,now){
  sql('SELECT SUM(n) score,SUM(CASE WHEN day=? THEN n ELSE 0 END) used FROM lights WHERE day>=? AND guest=?',day,week,id),
  sql('SELECT upper(substr(guest,1,8)) alias,SUM(n) score FROM lights WHERE day>=? GROUP BY guest ORDER BY score DESC,guest LIMIT 5',week))
  const code=await code108(id)
- queries.unshift(sql("SELECT (SELECT group_concat(kind) FROM seasons WHERE period=? AND player=? AND kind IN ('site0','site1','site2','site3','site4','secret')) trail,(SELECT group_concat(coalesce(h.face,0)) FROM seasons m LEFT JOIN hosts h ON h.code=m.player WHERE m.period=? AND m.kind='member' AND m.player<>? AND m.choice=(SELECT choice FROM seasons WHERE period=? AND player=? AND kind='member')) companions,(SELECT face FROM hosts WHERE code=?) face,(SELECT group_concat(choice) FROM seasons WHERE player=? AND kind='decor') decor,count(*) received FROM palace_social WHERE dst=? AND kind IN ('flower','jade','fan','note0','note1','note2')",week,code,week,code,week,code,code,code,code))
+ queries.unshift(sql("SELECT (SELECT group_concat(kind) FROM seasons WHERE period=? AND player=? AND kind IN ('site0','site1','site2','site3','site4','secret','star')) trail,(SELECT group_concat(coalesce(h.face,0)) FROM seasons m LEFT JOIN hosts h ON h.code=m.player WHERE m.period=? AND m.kind='member' AND m.player<>? AND m.choice=(SELECT choice FROM seasons WHERE period=? AND player=? AND kind='member')) companions,(SELECT face FROM hosts WHERE code=?) face,(SELECT group_concat(choice) FROM seasons WHERE player=? AND kind='decor') decor,count(*) received FROM palace_social WHERE dst=? AND kind IN ('flower','jade','fan','note0','note1','note2')",week,code,week,code,week,code,code,code,code))
  const results=await db.batch(queries)
  const [all,me,top]=results.slice(-3)
  return reply(200,{code,cycle:Math.floor(week/7)%3,...results[0].results[0],alias,...all.results[0],...me.results[0],top:top.results,added:action==='light'&&results[2].meta.changes===1})
 }
 async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  const me=await code108(id)
- if(op==='travel'||op==='unlockBox'){
+ if(op==='travel'||op==='unlockBox'||op==='star'){
  if(!Number.isInteger(choice)||choice<0||choice>=(op==='travel'?5:3))return reply(400)
  const cycle=Math.floor(week/7)%3
  const jobs=[]
  if(op==='travel')jobs.push(q("INSERT OR IGNORE INTO seasons VALUES(?,?,?,'1')",week,'site'+choice,me))
  if(op==='unlockBox'&&choice===cycle)jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'secret',?,'1' WHERE (SELECT count(*) FROM seasons WHERE period=? AND player=? AND kind IN ('site0','site1','site2','site3','site4'))=5",week,me,week,me))
- jobs.push(q("SELECT group_concat(kind) trail FROM seasons WHERE period=? AND player=? AND kind IN ('site0','site1','site2','site3','site4','secret')",week,me))
+ if(op==='star'&&choice===(cycle+1)%3)jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'star',?,'1' WHERE (SELECT count(*) FROM seasons WHERE period=? AND player=? AND kind IN ('site0','site1','site2','site3','site4'))>=3",week,me,week,me))
+ jobs.push(q("SELECT group_concat(kind) trail FROM seasons WHERE period=? AND player=? AND kind IN ('site0','site1','site2','site3','site4','secret','star')",week,me))
  const rows=await db.batch(jobs)
  return reply(200,{cycle,trail:rows.at(-1).results[0].trail,changed:jobs.length===2&&!!rows[0].meta.changes})
  }
@@ -182,7 +183,7 @@ async function league111(db,q,me,day,week,op,to,choice){
  if(op==='rankBonus')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'rankBonus',?,'15' FROM ("+prior+") WHERE place<=10",week,me,...args))
  if(op==='teamBonus')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'teamBonus',?,'5' FROM seasons WHERE kind='tribute' AND period>=? AND choice IN (SELECT choice FROM seasons WHERE kind='tribute' AND period>=? AND player=?) GROUP BY choice HAVING count(*)>=6 AND count(DISTINCT player)>=2",week,me,week,week,me))
  const mutual="SELECT dst FROM palace_social WHERE src=? AND kind='friend' INTERSECT SELECT src FROM palace_social WHERE dst=? AND kind='friend'"
- const purse="SELECT count(*)-(SELECT coalesce(sum(CAST(choice AS INTEGER)),0) FROM seasons WHERE player=? AND kind='decor') balance FROM seasons WHERE player=? AND kind IN ('tribute','secret')"
+ const purse="SELECT count(*)-(SELECT coalesce(sum(CAST(choice AS INTEGER)),0) FROM seasons WHERE player=? AND kind='decor') balance FROM seasons WHERE player=? AND kind IN ('tribute','secret','star')"
  if(op==='exchange'){
  if(![1,2,3].includes(choice))return reply(400)
  jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'decor',?,? FROM ("+purse+") WHERE balance>=?",choice,me,String(choice),me,me,choice))
