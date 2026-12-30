@@ -822,3 +822,6 @@ main.titleMode .throne>.portal101{order:3}
 .fest103 i{position:absolute;left:44%;font-size:32px;animation:rise103 2s both}
 @keyframes rise103{to{transform:translate(16px,-115px);opacity:0}}
 .row103{display:flex;justify-content:space-between;padding:5px;border-top:1px solid #daad6066}
+.room104{background-image:linear-gradient(transparent,#210412ef),url(estate.webp);font-size:1.1em;letter-spacing:.06em}
+.away104{background-image:linear-gradient(transparent,#210412ef),url(garden.webp)}
+#friend104{width:100%;padding:10px;border-radius:10px;background:#fff2db;color:#461423;border:1px solid #dbb272;text-align:center;font-size:16px}

@@ -49,7 +49,7 @@ async function copy102(b){
  try{await navigator.clipboard.writeText(el.value);b.textContent='✓'}catch{el.focus();el.select()}
 }
 function lightBtn103(){
- return enabled101?btn('🏮 '+tr48('เทศกาลโคมไฟ · ออนไลน์','Lantern Festival · Online','线上灯会'),'lights103()'):''
+ return enabled101?btn('🏮 '+tr48('เทศกาลโคมไฟ · เพื่อนออนไลน์','Lantern Festival · Online','线上灯会'),'lights103()'):''
 }
 let busy103=false
 async function lights103(send=false){
@@ -71,8 +71,43 @@ async function lights103(send=false){
  pop(title,t('รวมพลังทั้งวัง','Community goal','全服目标')+' · '+a.players+' '+t('คน','players','人'),
  '<section class="fest103">'+(a.added?'<i>🏮</i>':'')+'<strong>'+total+' / 100 '+(total>=100?'✦':'')+'</strong><progress max="100" value="'+total+'"></progress></section>'+
  '<section class="desk101">Guest '+a.alias+' · '+t('ของฉัน','Mine','我的')+' '+(a.score||0)+'<small>'+t('อันดับสัปดาห์นี้ · เริ่มใหม่วันจันทร์ UTC','Weekly top 5 · Monday UTC reset','本周前五 · 周一 UTC 重置')+'</small>'+rows+'</section>'+
+ btn('❀ '+t('เพื่อนและตำหนัก','Friends and residences','好友与宫殿'),'court104()')+(total>=100?btn('✦ '+t('รับตราโคมทอง','Claim lantern badge','领取金灯徽章'),'court104(1)',!a.score):'<small>'+t('ครบ 100 โคม ผู้ร่วมกิจกรรมรับตราโคมทอง','100 lights unlock a badge for contributors','满100盏参与者可领取徽章')+'</small>')+
  btn('🏮 '+t('ปล่อยโคม','Release','放灯')+' · '+used+'/3','lights103(true)',used>=3)+
  '<small>'+t('วันละ 3 โคมต่อเบราว์เซอร์ · รีเซ็ต 00:00 UTC · แสดงรหัส Guest และคะแนนเมื่อร่วมกิจกรรม','3 per browser daily at 00:00 UTC · Joining displays guest ID and score','每个浏览器每日3盏 · UTC零点重置 · 参与后显示访客编号和分数')+'</small>'+btn('↻ '+t('อัปเดตอันดับ','Refresh','刷新'),'lights103()'))
  }catch{if(dlg.open&&mark.isConnected){dlg.close();pop(title,t('เชื่อมต่อไม่ได้ ลองตรวจยอดอีกครั้ง','Unable to connect. Check totals again.','连接失败，请刷新'),btn('↻','lights103()'))}}
+ finally{busy103=false}
+}
+async function court104(mode=0,to=''){
+ if(busy103)return
+ const t=tr48,title=t('สหายในวัง','Palace friends','宫中好友')
+ if(mode===2&&!to)to=document.querySelector('#friend104').value.trim().toUpperCase()
+ if(mode===2&&!/^[A-F0-9]{12}$/.test(to)){document.querySelector('#friend104').focus();return}
+ busy103=true
+ dlg.close();pop(title,'<span id="busy104">✧ … ✧</span>')
+ const mark=document.getElementById('busy104')
+ try{
+ const key=localStorage.getItem('ek.lights103')
+ if(!key)throw Error()
+ const id=hex102(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)))
+ const op=['home','claim','add','visit','gift','remove'][mode]
+ const r=await fetch('/api/lights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,payload:{op,to}}),signal:AbortSignal.timeout(12000)})
+ if(!r.ok)throw Error()
+ const a=await r.json()
+ if(!mark.isConnected||!dlg.open)return
+ const action=(label,m,x,disabled=false)=>btn(label,"court104("+m+",'"+x+"')",disabled)
+ const visit=a.guest!==a.me
+ const home=t('ตำหนักของฉัน','My residence','我的宫殿')
+ const remove=x=>action(t('ยกเลิก','Remove','移除'),5,x)
+ const header='<section class="fest103 room104 '+(visit?'away104':'')+'"><b>'+a.guest+'</b><br>🌺 '+a.stats.flowers+'　🏮 '+a.stats.badges+'</section>'
+ const note=mode===0||mode===3?'':a.changed?t('สำเร็จ','Done','成功'):t('ไม่มีการเปลี่ยนแปลง ตรวจรหัสหรือสิทธิ์อีกครั้ง','No change. Check code or eligibility.','未更改，请检查编号或资格')
+ const list=(label,items,render)=>items.length?'<section class="desk101"><b>'+label+'</b>'+items.map(x=>'<div>'+x+render(x)+'</div>').join('')+'</section>':''
+ dlg.close()
+ pop(visit?t('เยี่ยมตำหนัก','Visit','拜访'):title,note,header+(visit?
+ action(a.sent.includes(to)?t('ส่งวันนี้แล้ว','Sent today','今日已送'):t('ส่งดอกโบตั๋น','Send peony','送牡丹'),4,to,a.sent.includes(to))+btn(home,'court104()'):
+ '<small>'+t('รหัสเพื่อนของคุณอยู่บนภาพ แชร์ให้เพื่อนเพิ่มได้ · ดอกไม้เข้าตำหนักอัตโนมัติ วันละ 1 ดอกต่อเพื่อน UTC','Share the code above. Flowers arrive automatically, one per friend per UTC day.','分享上方好友码，每位好友每天可自动接收一朵花 UTC')+'</small><input id="friend104" maxlength="12" placeholder="'+t('รหัสเพื่อน 12 ตัว','12-character friend code','12位好友码')+'">'+btn(t('เพิ่มเพื่อน','Add friend','添加好友'),'court104(2)')+
+ list(t('คำขอ','Requests','请求'),a.requests,x=>action(t('ยอมรับ','Accept','接受'),2,x)+remove(x))+
+ list(title,a.friends,x=>action(t('เยี่ยมชม','Visit','拜访'),3,x)+remove(x))+
+ list(t('รอตอบรับ','Pending','等待'),a.pending,remove)+btn('↻ '+home,'court104()'))+btn('🏮 '+t('เทศกาล','Festival','灯会'),'lights103()'))
+ }catch{if(mark.isConnected&&dlg.open){dlg.close();pop(title,t('ตรวจรหัสหรือการเชื่อมต่อ','Check code or connection','请检查编号或连接'),btn('↻','court104()'))}}
  finally{busy103=false}
 }
