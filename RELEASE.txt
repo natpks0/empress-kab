@@ -1,4 +1,4 @@
-EMPRESS KAB v10.1.0
+EMPRESS KAB v10.2.0
 Open index.html through a static web server. For itch.io upload the ZIP as an HTML game with index.html at the archive root. The ZIP is a game build, not a backup of player saves. Export your slot through Settings before moving to another site or browser.
 
 Previous v10.0 release checks (Node VM, simulated DOM and storage)
@@ -10,5 +10,4 @@ Previous v10.0 release checks (Node VM, simulated DOM and storage)
 Outstanding checks
 Actual mobile and desktop browser layout, audible mix, system storage behavior, and itch.io embed have not been verified on devices. Independent commercial rights clearance is outstanding.
 
-10.1.0 Guest preview
-Online is disabled until a dedicated project is configured. Enable anonymous sign-ins in Supabase, apply supabase101.sql once, and configure project101 and public101 in online101.js with the HTTPS project URL and publishable key only. Never embed a service role key. Test isolation using two guest sessions and enable abuse protection before public launch. Guest sessions are per browser and origin. No account recovery in this version. Backups are manual. Existing browser saves remain local by default.
+10.2.0 Manual guest transfers on the official site only. Encrypted copies expire after 24 hours and are purged on subsequent uploads. Keep your code private. Local and file saves work independently.
