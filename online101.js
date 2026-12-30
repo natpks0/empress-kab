@@ -98,7 +98,7 @@ async function court104(mode=0,to='',gift=0){
  const key=localStorage.getItem('ek.lights103')
  if(!key)throw Error()
  const id=hex102(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)))
- const op=['home','claim','add','visit','gift','remove','style','host','join','special','toast','wear120','trio120'][mode]
+ const op=['home','claim','add','visit','gift','remove','style','host','join','special','toast','wear120','trio120','furnish121'][mode]
  const r=await fetch('/api/lights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,payload:{op,to,gift,...style}}),signal:AbortSignal.timeout(12000)})
  if(!r.ok)throw Error()
  const a=await r.json()
@@ -122,7 +122,7 @@ async function court104(mode=0,to='',gift=0){
  const note=mode===0||mode===3?'':a.changed?t('สำเร็จ','Done','成功'):t('ไม่มีการเปลี่ยนแปลง ตรวจรหัสหรือสิทธิ์อีกครั้ง','No change. Check code or eligibility.','未更改，请检查编号或资格')
  const list=(label,items,render)=>items.length?'<section class="desk101"><b>'+label+'</b>'+items.map(x=>'<div>'+x+render(x)+'</div>').join('')+'</section>':''
  dlg.close()
- pop(visit?t('เยี่ยมตำหนัก','Visit','拜访'):title,note,(mode===1&&a.changed?prize108("🏮"):"")+header+(visit?'':imperial120(a,outfit,host.face))+party+(visit?
+ pop(visit?t('เยี่ยมตำหนัก','Visit','拜访'):title,note,(mode===1&&a.changed?prize108("🏮"):"")+header+salon121(a,host.room,visit)+(visit?'':imperial120(a,outfit,host.face))+party+(visit?
  btn('♥ '+t('ชื่นชมตำหนัก','Like residence','点赞宫殿'),"hub109('like','"+to+"',1)")+gifts+bond119(a)+btn(home,'court104()'):edit+
  '<small>'+t('รหัสเพื่อนของคุณอยู่บนภาพ แชร์ให้เพื่อนเพิ่มได้ · ยอดบนภาพคือของขวัญที่เคยได้รับ · เพื่อนเห็นสถานะล่าสุด · ส่งของขวัญวันละ 1 ชิ้นต่อเพื่อน UTC','Share the code above. Friends see recent activity. One gift per friend per UTC day.','分享上方好友码，好友可见活跃状态，每人每天一份礼物 UTC')+'</small><span id="friends120"></span><input id="friend104" maxlength="12" placeholder="'+t('รหัสเพื่อน 12 ตัว','12-character friend code','12位好友码')+'">'+btn(t('เพิ่มเพื่อน','Add friend','添加好友'),'court104(2)')+
  list(t('คำขอ','Requests','请求'),a.requests,x=>action(t('ยอมรับ','Accept','接受'),2,x)+remove(x))+
@@ -605,4 +605,47 @@ function imperial120(a,outfit,face){
 function jump120(id){
  const node=document.getElementById(id)
  if(node)node.scrollIntoView({block:'center'})
+}
+
+function furniture121(n){
+ const wood='#561e26',gold='#ffcf79'
+ const art=[
+ '',
+ '<path fill="#8c3530" d="M14 91V52H8V37H92V52H86V91H77L74 55H26L23 91Z"/><path d="M9 43H91M35 48H65M32 36V29H68V36"/><path fill="#dc5750" d="M39 29Q20 9 50 25Q80 9 61 29Z"/>',
+ '<path fill="#742330" d="M45 88V56H55V88L71 92H29Z"/><path fill="#ffad42" d="M50 3L76 16L70 56H30L24 16Z"/><path fill="#ce352e" d="M24 16H76L70 23H30ZM29 50H71V56H29Z"/><path d="M50 23V49M37 23L40 49M63 23L60 49"/><ellipse class="glow121" cx="50" cy="36" rx="14" ry="13" fill="#fff9b5" stroke="none"/>',
+ '<path d="M50 60Q20 35 34 8M48 58Q76 32 67 10M47 48L16 33M54 45L86 24" stroke="#42241a" stroke-width="4"/>'+[[32,11],[22,29],[42,22],[64,14],[80,26],[60,36],[15,38],[76,9]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="8" fill="#ff94b3"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="#fff2cf"/>').join('')+'<path fill="#447887" d="M35 47H65Q56 55 70 68Q75 82 60 93H40Q25 82 30 68Q44 55 35 47Z"/><path d="M32 70Q50 85 68 70M35 86H65"/>',
+ '<path fill="#762033" d="M5 92V18L30 24V10H70V24L95 18V92H87V85H13V92ZM30 22V85M70 22V85"/><path fill="#f1c280" d="M36 17H64V77H36Z"/><path fill="#8a4231" d="M36 62L49 39L55 52L64 43V77H36Z"/><circle cx="54" cy="30" r="7" fill="#da5640"/>',
+ '<path fill="#802934" d="M12 92V34Q12 17 26 21H74Q88 17 88 34V92H77V79H23V92Z"/><path fill="#e6b762" d="M21 29H79V55H21Z"/><path fill="#44908b" d="M12 55H88V72H12Z"/><path d="M34 30V54M50 30V54M66 30V54M15 63H85"/><circle cx="50" cy="63" r="4" fill="#ffdd88"/>'
+ ]
+ return '<svg aria-hidden="true" viewBox="0 0 100 100" stroke="'+gold+'" stroke-width="2" stroke-linejoin="round" fill="'+wood+'">'+art[n]+'</svg>'
+}
+function room121(room,layout){
+ return '<div class="room121 style105-'+room+'">'+Array.from(layout,furniture121).join('')+'</div>'
+}
+function layout121(){
+ return [0,1,2].map(i=>document.getElementById('place121'+i).value).join('')
+}
+function salon121(a,room,visit){
+ const t=tr48,layout=a.layout||'000'
+ if(visit)return a.layout&&layout!=='000'?room121(room,layout):''
+ const items=t(['ว่าง','โต๊ะชา','โคมไฟ','แจกัน','ฉากกั้น','เก้าอี้'],['Empty','Tea table','Lamp','Vase','Screen','Chair'],['空','茶几','宫灯','花瓶','屏风','座椅'])
+ return '<details class="edit105"><summary>❖ '+t('จัดตำหนัก','Furnish residence','布置宫殿')+'</summary><div id="preview121">'+room121(room,layout)+'</div><div class="slots121">'+t(['ซ้าย','กลาง','ขวา'],['Left','Center','Right'],['左','中','右']).map((name,i)=>'<label>'+name+'<select id="place121'+i+'" onchange="document.getElementById(\'preview121\').innerHTML=room121('+room+',layout121())">'+items.map((item,n)=>'<option value="'+n+'" '+(+layout[i]===n?'selected':'')+'>'+item+'</option>').join('')+'</select></label>').join('')+'</div>'+btn(t('บันทึกการจัดวาง','Save layout','保存布置'),"court104(13,'',layout121())")+'</details>'+btn('✧ '+t('ประกวดตำหนัก','Residence contest','宫殿评选'),'contest121()')
+}
+async function contest121(op='gallery121',to='',page=0){
+ if(busy103)return
+ busy103=true
+ const t=tr48,title=t('ตำหนักยอดนิยม','Residence contest','宫殿评选')
+ dlg.close();pop(title,'<span id="wait121">✧ … ✧</span>')
+ const mark=document.getElementById('wait121')
+ try{
+ const a=await visit114(op,page,to)
+ if(!dlg.open||!mark.isConnected)return
+ const show=d=>room121(+d[0],d.slice(1))
+ const back=btn(t('กลับตำหนัก','My residence','返回宫殿'),'court104()')
+ const enter=a.mine?'<details><summary>'+t('ผลงานของฉัน','My entry','我的作品')+'</summary>'+show(a.mine)+btn(t('ถอนผลงานและคืนสิทธิ์โหวต','Withdraw and refund votes','撤回并退票'),"contest121('leave121')")+'</details>':a.layout&&a.layout!=='000'?btn(t('เผยแพร่แบบที่บันทึกและรหัสเพื่อน','Publish saved design and friend code','公开已保存布置和好友码'),"contest121('enter121')"):t('จัดวางอย่างน้อย 1 ชิ้นแล้วบันทึกก่อนส่ง','Save at least one furnishing first','请先保存至少一件家具')
+ const cards=a.entries.map((e,i)=>'<article class="entry121"><b>#'+(page*4+i+1)+'　'+e.code+'　♥ '+e.votes+'</b>'+show(e.design)+(a.me===e.code?t('ของฉัน','Mine','我的'):btn(a.voted===e.code?'♥ ✓':t('โหวต','Vote','投票'),"contest121('vote121','"+e.code+"',"+page+")",!!a.voted))+'</article>').join('')
+ dlg.close()
+ pop(title,t('1 เสียงต่อสัปดาห์ · เริ่มใหม่วันจันทร์ UTC','One vote weekly · Monday UTC reset','每周一票 · 周一 UTC 重置'),enter+(cards||'<p>'+t('ยังไม่มีผลงาน','No entries yet','暂无作品')+'</p>')+'<section class="pair106">'+btn('‹', "contest121('gallery121','',"+(page-1)+")",page===0)+btn('›',"contest121('gallery121','',"+(page+1)+")",(page+1)*4>=a.total)+'</section>'+back)
+ }catch{if(mark.isConnected&&dlg.open){dlg.close();pop(title,t('ตรวจการเชื่อมต่อ','Check connection','检查网络'),btn('↻','contest121()'))}}
+ finally{busy103=false}
 }

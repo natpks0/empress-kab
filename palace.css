@@ -976,3 +976,11 @@ dialog .city112 button.npc115{width:15%;aspect-ratio:1;min-height:0;padding:0;bo
 .album120>div>div{font:26px serif}
 @media(prefers-reduced-motion:no-preference){#mirror120 .jewel118,.album120 .collected120{animation:bloom120 .38s ease-out}}
 @keyframes bloom120{from{transform:translateY(4px);filter:brightness(1.65)}to{transform:none;filter:none}}
+.room121{display:flex;align-items:flex-end;aspect-ratio:1.9;padding:0 3% 4%;background-size:cover;background-position:center;border:2px solid #eab773;border-radius:14px;box-shadow:inset 0 -28px 30px #400d18aa;margin:9px auto}
+.room121.style105-0{background-image:url(estate.webp)}
+.room121 svg{width:33.333%;filter:drop-shadow(0 4px 3px #220509bf)}
+.slots121{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.slots121 select{min-height:44px;width:100%;min-width:0;max-width:100%;padding:3px;font-size:14px}
+.entry121{border:1px solid #dfb471;background:#491323;color:#ffdcab;padding:10px;margin:10px auto;border-radius:12px}
+@media(prefers-reduced-motion:no-preference){.glow121{animation:light121 1.8s infinite alternate ease-in-out}.room121 svg{animation:bloom120 .45s ease-out}}
+@keyframes light121{from{opacity:.32}to{opacity:1;filter:drop-shadow(0 0 8px #ffe288)}}
