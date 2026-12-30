@@ -341,6 +341,14 @@ let mapState113={},sun113=null
 function icon113(n){
  return n>=16?art111(n-16,'avatar105'):'<span class="avatar105" style="background-position:'+(n%4*100/3)+'% '+Math.floor(n/4)*100/3+'%"></span>'
 }
+let stop114=-1
+const coords114=[[25,45],[75,45],[17,62],[25,75],[75,72],[50,44]]
+function trail114(){return (mapState113.trail||'').split(',').filter(Boolean)}
+function sky114(){
+ skyMode=(skyMode+1)%5
+ try{localStorage.setItem('ek.sky',skyMode)}catch{}
+ map112()
+}
 function map112(){
  const a=mapState113,day=sun113??(new Date().getHours()>=6&&new Date().getHours()<18)
  const party=[a.face??0,...(a.companions?a.companions.split(',').map(Number):[])]
@@ -349,7 +357,13 @@ function map112(){
  const t=tr48
  const spots=[[t('ศึกตระกูล','Clan war','家族战'),'seasonUI106(1)'],[t('ลีกตระกูล','League','联赛'),'hall111()'],[t('ประกวดชุด','Fashion','华服'),'seasonUI106(0)'],[t('ตลาดกลาง','Market','市场'),'shopUI107(0)'],[t('เยี่ยมสหาย','Friends','好友'),'court104()']]
  dlg.close()
- pop(t('แผนที่วังหลวง','Palace map','皇宫地图'),t('แตะสถานที่เพื่อเดินทาง','Choose a destination','选择目的地'),'<div class="city112 '+(day?'day113':'night113')+'">'+spots.map(([name,action])=>btn(name,action)).join('')+'<i aria-hidden="true">✧</i><span class="party113">'+party.map(icon113).join('')+'</span><span class="decor113">'+deco+'</span></div><small>'+t('กรอบทองคือคุณ · สมาชิกตระกูล','Gold marks you · House members','金框代表你 · 家族成员')+'</small>'+btn(day?t('☾ ชมยามค่ำ','☾ Night','夜景'):t('☀ ชมยามเช้า','☀ Day','日景'),'sun113='+!day+';map112()')+btn('🏮 '+t('กลับวังออนไลน์','Back','返回'),'lights103()'))
+ const seen=trail114(),n=seen.filter(x=>x.startsWith('site')).length,xy=coords114[stop114<0?5:stop114]
+ const weather=skyClass()
+ const drops=weather==='clear'?'':Array.from({length:18},(_,i)=>'<b style="left:'+((i*31)%100)+'%;animation-delay:-'+(i*.43)+'s">'+({rain:'╱',snow:'❄',petals:'❀'}[weather]||'')+'</b>').join('')
+ const map='<div class="city112 '+(moving?'motion114 ':'')+(day?'day113':'night113')+'">'+spots.map(([name],i)=>btn((seen.includes('site'+i)?'✓ ':'')+name,'travel114('+i+')')).join('')+'<span class="weather114 '+weather+'114" aria-hidden="true">'+drops+'</span><span class="decor113">'+deco+'</span><span id="walker114" style="left:'+xy[0]+'%;top:'+xy[1]+'%"><img alt="" src="walker114.webp"></span></div>'
+ const mission='<div class="quest114">'+t('สำรวจวัง','Explore','探索')+' · '+n+'/5　'+(n===5?btn(seen.includes('secret')?t('ศาลาลับ ✓','Pavilion ✓','秘亭 ✓'):t('เปิดศาลาลับ','Secret pavilion','开启秘亭'),'box114()'):t('ครบ 5 จุดเปิดศาลาลับ','Visit 5 sites to unlock','探索五处解锁秘亭'))+'</div>'
+ const entry=stop114>=0?btn(spots[stop114][0]+' ›',spots[stop114][1]):''
+ pop(t('แผนที่วังหลวง','Palace map','皇宫地图'),t('แตะจุดหมาย · เริ่มใหม่วันจันทร์ UTC','Tap to travel · Monday UTC reset','点击前往 · 周一 UTC 重置'),map+mission+entry+'<section class="pair106">'+btn(day?'☾ '+t('ยามค่ำ','Night','夜景'):'☀ '+t('ยามเช้า','Day','日景'),'sun113='+!day+';map112()')+btn('☁ '+weatherName(),'sky114()')+'</section><div class="party114">'+party.map(icon113).join('')+'</div>'+btn('🏮 '+t('กลับวังออนไลน์','Back','返回'),'lights103()'))
 }
 function room112(a){
  const t=tr48
@@ -372,4 +386,54 @@ function store113(a,name){
  if(a.own?.code===a.me&&!a.own.locked&&a.members.length<6)h+='<details class="edit105"><summary>'+t('เชิญเพื่อน','Invite friends','邀请好友')+'</summary>'+(a.eligible.map(x=>btn('✉ '+x.dst,"hall111(0,'invite',0,'"+x.dst+"')")).join('')||t('ไม่มีเพื่อนที่เชิญเพิ่มได้','No eligible friends','暂无可邀请好友'))+'</details>'
  const items=[t('🌸 บุปผา','🌸 Blossom','🌸 花'),t('🏮 โคมแดง','🏮 Lantern','🏮 红灯'),t('✨ แสงดาว','✨ Stars','✨ 星光')]
  return h+'<details class="edit105"><summary>'+t('ร้านตระกูล','House shop','家族商店')+' · ✦ '+a.balance+'</summary><small>'+t('ส่งบรรณาการ 1 ครั้ง ได้ 1 ตรา เก็บข้ามสัปดาห์ แลกของแต่งแผนที่ถาวร','One seal per tribute. Seals carry over. Redeem permanent map ornaments.','每次进贡得一枚印记，可累计兑换永久地图装饰。')+'</small>'+items.map((x,i)=>btn(x+(a.decor.includes(i+1)?' ✓':' · ✦ '+(i+1)),"hall111(0,'exchange',"+(i+1)+")",a.balance<i+1||a.decor.includes(i+1))).join('')+'</details>'
+}
+const clue114=()=>tr48([
+ ['ปีกสีเพลิง','ขนนกทอง','หงส์ใต้แสงตะวัน','ครั่งแดง','เงาสีชาด'],
+ ['ใบบัวเขียว','หยกแกะสลัก','กลีบบัว','หินสีมรกต','ดอกไม้กลางน้ำ'],
+ ['เสี้ยวจันทร์','ดาวเงิน','ฟ้าคราม','ไหมสีน้ำเงิน','เงาจันทร์บนน้ำ']
+],[['Flame wings','Gold feathers','Phoenix','Red wax','Scarlet'],['Lotus leaf','Carved jade','Lotus','Emerald','Water flower'],['Crescent','Silver stars','Indigo','Blue silk','Moonlight']],[['火翼','金羽','凤凰','红蜡','朱红'],['荷叶','雕玉','莲花','翡翠','水中花'],['弯月','银星','靛蓝','蓝丝','月影']])[mapState113.cycle||0]
+async function visit114(op,choice){
+ const key=localStorage.getItem('ek.lights103')
+ if(!key)throw Error()
+ const id=hex102(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)))
+ const r=await fetch('/api/lights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,payload:{op,choice}}),signal:AbortSignal.timeout(12000)})
+ if(!r.ok||key!==localStorage.getItem('ek.lights103'))throw Error()
+ return r.json()
+}
+async function travel114(i){
+ const el=document.getElementById('walker114')
+ if(!el||el.dataset.go)return
+ el.dataset.go='1'
+ const old=stop114<0?5:stop114
+ const [x,y]=coords114[i]
+ const animate=moving&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(animate){el.classList.add('walk114');el.style.transition='left .8s ease,top .8s ease'}
+ el.style.left=x+'%';el.style.top=y+'%';el.style.transform='translate(-50%,-100%) scaleX('+(x<coords114[old][0]?-1:1)+')'
+ try{
+ const [a]=await Promise.all([visit114('travel',i),new Promise(done=>setTimeout(done,animate?820:0))])
+ if(!dlg.open||!el.isConnected)return
+ Object.assign(mapState113,a);stop114=i
+ map112()
+ const quest=dlg.querySelector('.quest114')
+ quest.insertAdjacentHTML('afterbegin','<strong>✧ '+clue114()[i]+'</strong>')
+ if(a.changed)signalFX('jade','rose')
+ }catch{if(dlg.open&&el.isConnected){map112();dlg.querySelector('.quest114').textContent=tr48('บันทึกไม่สำเร็จ แตะอีกครั้ง','Not saved. Tap again.','保存失败，请重试')}}
+}
+function box114(msg=''){
+ const t=tr48,done=trail114().includes('secret')
+ dlg.close()
+ pop(t('ศาลาลับริมบัว','Hidden lotus pavilion','莲池秘亭'),msg||t('กล่องใดซ่อนตราไว้?','Which box hides the seal?','哪只盒子藏着印章？'),'<img class="boxes114" src="boxes114.webp" alt=""><small>'+clue114().join(' · ')+'</small>'+(done?prize108(t('รับแล้ว · 1 ตรา','Collected · 1 seal','已领一枚印记')):t(['แดง · หงส์','เขียว · บัว','น้ำเงิน · จันทร์'],['Red · Phoenix','Green · Lotus','Blue · Moon'],['红 · 凤','绿 · 莲','蓝 · 月']).map((v,i)=>btn(v,'pick114('+i+',this)')).join(''))+btn(t('กลับแผนที่','Map','地图'),'map112()'))
+}
+async function pick114(i,b){
+ if(busy103)return
+ busy103=true
+ try{
+ const a=await visit114('unlockBox',i)
+ if(!b.isConnected||!dlg.open)return
+ Object.assign(mapState113,a)
+ if(trail114().length<5)return map112()
+ box114(a.changed?tr48('พบตราตระกูลแล้ว','Seal found','找到印记'):tr48('ลองดูคำใบ้อีกครั้ง','Check the clues again','再看提示'))
+ if(a.changed)signalFX('jade','rose')
+ }catch{if(b.isConnected&&dlg.open)box114(tr48('ตรวจการเชื่อมต่อ','Check connection','检查网络'))}
+ finally{busy103=false}
 }

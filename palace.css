@@ -904,3 +904,19 @@ dialog .city112 button{position:absolute;width:43%;min-height:42px;padding:4px 2
 .decor113{top:4%;letter-spacing:9px;font-size:clamp(19px,5vw,30px);text-shadow:0 1px 6px #62122d}
 @media(prefers-reduced-motion:no-preference){.moving .party113 .avatar105{animation:shine112 2s infinite alternate ease-in-out}.moving .party113 .avatar105:nth-child(even){animation-delay:-1s}.moving .decor113{animation:drift113 4s infinite alternate ease-in-out}@keyframes drift113{to{transform:translateY(6px);filter:drop-shadow(0 0 8px #ffdc8f)}}}
 @media(max-width:375px){.party113{top:61%}.party113 .avatar105{width:12%}}
+.city112 button{z-index:3}
+#walker114{position:absolute;pointer-events:none;height:20%;transform:translate(-50%,-100%);z-index:2;filter:drop-shadow(0 4px 3px #24071099)}
+#walker114 img{height:100%;width:auto;max-width:none;display:block}
+.weather114{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.weather114 b{position:absolute;top:-10%;font-size:15px;color:#ffa8cc;text-shadow:0 1px 4px #692544;opacity:0}
+.snow114 b{color:white}.rain114 b{color:#cde8ff}
+.party114{text-align:center}.party114 span:first-child{outline:2px solid gold}
+.boxes114{display:block;width:100%;border:2px solid #dfa961;border-radius:12px;margin:5px 0}
+.quest114{background:#3d0a1a;color:#ffdf94;padding:7px;text-align:center;border-radius:10px}
+.quest114 strong{display:block;color:#ffcddd}
+@media(prefers-reduced-motion:no-preference){
+.motion114 .weather114 b{animation:fall114 6s linear infinite}
+.motion114 .rain114 b{animation-duration:1s}
+.walk114 img{animation:steps114 .22s ease-in-out infinite alternate}
+@keyframes steps114{to{transform:translateY(-4px)}}
+@keyframes fall114{0%{opacity:0}15%,85%{opacity:.88}100%{top:105%;transform:translateX(-24px) rotate(30deg);opacity:0}}}
