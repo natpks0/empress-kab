@@ -35,7 +35,7 @@ async function lights(db,sql,id,action,now){
  sql('SELECT SUM(n) score,SUM(CASE WHEN day=? THEN n ELSE 0 END) used FROM lights WHERE day>=? AND guest=?',day,week,id),
  sql('SELECT upper(substr(guest,1,8)) alias,SUM(n) score FROM lights WHERE day>=? GROUP BY guest ORDER BY score DESC,guest LIMIT 5',week))
  const code=await code108(id)
- queries.unshift(sql("SELECT (SELECT group_concat(kind) FROM seasons WHERE period=? AND player=? AND kind IN ('site0','site1','site2','site3','site4','secret','star')) trail,(SELECT group_concat(coalesce(h.face,0)) FROM seasons m LEFT JOIN hosts h ON h.code=m.player WHERE m.period=? AND m.kind='member' AND m.player<>? AND m.choice=(SELECT choice FROM seasons WHERE period=? AND player=? AND kind='member')) companions,(SELECT face FROM hosts WHERE code=?) face,(SELECT group_concat(choice) FROM seasons WHERE player=? AND kind='decor') decor,count(*) received FROM palace_social WHERE dst=? AND kind IN ('flower','jade','fan','pearl','phoenix','note0','note1','note2')",week,code,week,code,week,code,code,code,code))
+ queries.unshift(sql("SELECT EXISTS(SELECT 1 FROM seasons WHERE period=0 AND kind='cat123' AND player=?) cat123,(SELECT group_concat(kind) FROM seasons WHERE period=? AND player=? AND kind IN ('site0','site1','site2','site3','site4','secret','star')) trail,(SELECT group_concat(coalesce(h.face,0)) FROM seasons m LEFT JOIN hosts h ON h.code=m.player WHERE m.period=? AND m.kind='member' AND m.player<>? AND m.choice=(SELECT choice FROM seasons WHERE period=? AND player=? AND kind='member')) companions,(SELECT face FROM hosts WHERE code=?) face,(SELECT group_concat(choice) FROM seasons WHERE player=? AND kind='decor') decor,count(*) received FROM palace_social WHERE dst=? AND kind IN ('flower','jade','fan','pearl','phoenix','note0','note1','note2')",code,week,code,week,code,week,code,code,code,code))
  const results=await db.batch(queries)
  const [all,me,top]=results.slice(-3)
  return reply(200,{code,cycle:Math.floor(week/7)%3,...results[0].results[0],alias,...all.results[0],...me.results[0],top:top.results,added:action==='light'&&results[2].meta.changes===1})
@@ -123,6 +123,8 @@ async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  if(['season','enter','vote','clan','march','stamp'].includes(op))return season106(db,q,me,day,week,op,choice)
  const jobs=[q("INSERT OR IGNORE INTO palace_social VALUES(?,?,'home',0)",me,me)]
  const seen=Date.now()
+ if(op==='adopt123')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT 0,'cat123',?,'1' WHERE (SELECT count(*) FROM seasons WHERE period=? AND player=? AND kind IN ('site3','site4'))=2",me,week,me))
+ if(op==='feed123')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'meal123',?,'1' WHERE EXISTS(SELECT 1 FROM seasons WHERE period=0 AND kind='cat123' AND player=?)",day,me,me))
  if(op==='buy122'){
  if(![6,7,8].includes(gift))return reply(400)
  const cost=gift-4
@@ -172,7 +174,8 @@ async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  const [edges,flowers,badges,sent]=res.slice(-4)
  const friends=edges.results.filter(x=>x.src===me&&edges.results.some(y=>y.src===x.dst)).map(x=>x.dst)
  const guest=friends.includes(to)?to:me
- const [cash,stock,tasks,look,extras,stats,profiles,seats]=await db.batch([
+ const [cat,cash,stock,tasks,look,extras,stats,profiles,seats]=await db.batch([
+ q("SELECT EXISTS(SELECT 1 FROM seasons WHERE player=? AND period=0 AND kind='cat123') cat123,count(*) meals123,coalesce(max(period=?),0) fed123 FROM seasons WHERE player=? AND kind='meal123'",guest,day,guest),
  q(purse,me,me),q("SELECT period FROM seasons WHERE kind='shop122' AND player=?",me),
  q(tasks120,...args120),
  q("SELECT "+jewel118+","+look120+",(SELECT choice FROM seasons WHERE period=0 AND kind='room121' AND player=p.src) layout FROM (SELECT ? src) p",guest),
@@ -180,7 +183,7 @@ async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  q("SELECT sum(kind='pearl') pearls,sum(kind='phoenix') phoenix,sum(kind='flower') flowers,sum(kind='badge') badges,sum(kind='jade') jade,sum(kind='fan') fan FROM palace_social WHERE dst=?",guest),
  q("SELECT code,face,room,seen>=? recent,EXISTS(SELECT 1 FROM palace_social WHERE src=code AND dst=code AND kind='party' AND stamp=?) hosting FROM hosts WHERE code=? OR code IN (SELECT dst FROM palace_social WHERE src=? AND kind='friend' INTERSECT SELECT src FROM palace_social WHERE dst=? AND kind='friend')",seen-300000,day,me,me,me),
  q("SELECT coalesce(face,0) face,src=? mine FROM palace_social LEFT JOIN hosts ON code=src WHERE dst=? AND kind='party' AND stamp=? ORDER BY src=dst DESC,src",me,guest,day)])
- return reply(200,{seals:cash.results[0].balance,stock122:stock.results.map(x=>x.period),tasks120:tasks.results[0],...look.results[0],...extras.results[0],me,guest,profiles:profiles.results,seats:seats.results,changed:mutation&&!!res[1].meta.changes,friends,requests:edges.results.filter(x=>x.dst===me&&!friends.includes(x.src)).map(x=>x.src),pending:edges.results.filter(x=>x.src===me&&!friends.includes(x.dst)).map(x=>x.dst),...flowers.results[0],...badges.results[0],sent:sent.results.map(x=>x.dst),stats:stats.results[0]})
+ return reply(200,{...cat.results[0],seals:cash.results[0].balance,stock122:stock.results.map(x=>x.period),tasks120:tasks.results[0],...look.results[0],...extras.results[0],me,guest,profiles:profiles.results,seats:seats.results,changed:mutation&&!!res[1].meta.changes,friends,requests:edges.results.filter(x=>x.dst===me&&!friends.includes(x.src)).map(x=>x.src),pending:edges.results.filter(x=>x.src===me&&!friends.includes(x.dst)).map(x=>x.dst),...flowers.results[0],...badges.results[0],sent:sent.results.map(x=>x.dst),stats:stats.results[0]})
 }
 async function season106(db,q,me,day,week,op,v){
  const jobs=[]

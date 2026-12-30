@@ -52,7 +52,7 @@ function lightBtn103(){
  return enabled101?btn('🏮 '+tr48('วังออนไลน์ · กิจกรรมและเพื่อน','Online Palace · Events & friends','线上宫廷'),'lights103()'):''
 }
 let busy103=false
-async function lights103(send=false){
+async function lights103(send=false,openMap=false){
  if(busy103)return
  const t=tr48,title=t('วังออนไลน์','Online Palace','线上宫廷')
  busy103=true
@@ -67,6 +67,7 @@ async function lights103(send=false){
  const a=await r.json(),used=a.used||0,total=a.total||0
  if(!dlg.open||!mark.isConnected)return
  mapState113=a
+ if(openMap)return map112()
  const rows=a.top.map((x,i)=>'<div class="row103"><b>0'+(i+1)+'　✧ '+x.alias+'</b><span>'+x.score+' 🏮</span></div>').join('')
  dlg.close()
  const unread=Math.max(0,a.received-Number(localStorage.getItem('ek.seen108.'+a.code)||0))
@@ -98,13 +99,14 @@ async function court104(mode=0,to='',gift=0){
  const key=localStorage.getItem('ek.lights103')
  if(!key)throw Error()
  const id=hex102(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)))
- const op=['home','claim','add','visit','gift','remove','style','host','join','special','toast','wear120','trio120','furnish121','buy122'][mode]
+ const op=['home','claim','add','visit','gift','remove','style','host','join','special','toast','wear120','trio120','furnish121','buy122','adopt123','feed123'][mode]
  const r=await fetch('/api/lights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,payload:{op,to,gift,...style}}),signal:AbortSignal.timeout(12000)})
  if(!r.ok)throw Error()
  const a=await r.json()
  if(!mark.isConnected||!dlg.open)return
  const action=(label,m,x,disabled=false)=>btn(label,"court104("+m+",'"+x+"')",disabled)
  const visit=a.guest!==a.me
+ if(!visit&&a.me===mapState113.code)mapState113.cat123=a.cat123
  const home=t('ตำหนักของฉัน','My residence','我的宫殿')
  const remove=x=>action(t('ยกเลิก','Remove','移除'),5,x)
  const profile=x=>a.profiles.find(p=>p.code===x)||{face:0,room:0}
@@ -122,7 +124,7 @@ async function court104(mode=0,to='',gift=0){
  const note=mode===0||mode===3?'':a.changed?t('สำเร็จ','Done','成功'):t('ไม่มีการเปลี่ยนแปลง ตรวจรหัสหรือสิทธิ์อีกครั้ง','No change. Check code or eligibility.','未更改，请检查编号或资格')
  const list=(label,items,render)=>items.length?'<section class="desk101"><b>'+label+'</b>'+items.map(x=>'<div>'+x+render(x)+'</div>').join('')+'</section>':''
  dlg.close()
- pop(visit?t('เยี่ยมตำหนัก','Visit','拜访'):title,note,(mode===1&&a.changed?prize108("🏮"):"")+header+salon121(a,host.room,visit)+(visit?'':imperial120(a,outfit,host.face))+party+(visit?
+ pop(visit?t('เยี่ยมตำหนัก','Visit','拜访'):title,note,(mode===1&&a.changed?prize108("🏮"):"")+header+pet123(a,visit,mode)+salon121(a,host.room,visit)+(visit?'':imperial120(a,outfit,host.face))+party+(visit?
  btn('♥ '+t('ชื่นชมตำหนัก','Like residence','点赞宫殿'),"hub109('like','"+to+"',1)")+gifts+bond119(a)+btn(home,'court104()'):edit+
  '<small>'+t('รหัสเพื่อนของคุณอยู่บนภาพ แชร์ให้เพื่อนเพิ่มได้ · ยอดบนภาพคือของขวัญที่เคยได้รับ · เพื่อนเห็นสถานะล่าสุด · ส่งของขวัญวันละ 1 ชิ้นต่อเพื่อน UTC','Share the code above. Friends see recent activity. One gift per friend per UTC day.','分享上方好友码，好友可见活跃状态，每人每天一份礼物 UTC')+'</small><span id="friends120"></span><input id="friend104" maxlength="12" placeholder="'+t('รหัสเพื่อน 12 ตัว','12-character friend code','12位好友码')+'">'+btn(t('เพิ่มเพื่อน','Add friend','添加好友'),'court104(2)')+
  list(t('คำขอ','Requests','请求'),a.requests,x=>action(t('ยอมรับ','Accept','接受'),2,x)+remove(x))+
@@ -365,7 +367,7 @@ function map112(){
  const map='<div class="city112 '+(moving?'motion114 ':'')+(day?'day113':'night113')+'">'+spots.map(([name],i)=>btn((seen.includes('site'+i)?'✓ ':'')+name,'travel114('+i+')')).join('')+'<span class="weather114 '+weather+'114" aria-hidden="true">'+drops+'</span><span class="decor113">'+deco+'</span><span id="walker114" style="left:'+xy[0]+'%;top:'+xy[1]+'%"><span class="sprite115"></span></span>'+people115()+'<div id="visitors117"></div></div>'
  const mission='<div class="quest114">'+(stop114>=0&&seen.includes('site'+stop114)?'<strong>✧ '+clue114()[stop114]+'</strong>':'')+t('สำรวจวัง','Explore','探索')+' · '+n+'/5　'+(n===5?btn(seen.includes('secret')?t('ศาลาลับ ✓','Pavilion ✓','秘亭 ✓'):t('เปิดศาลาลับ','Secret pavilion','开启秘亭'),'box114()'):t('ครบ 5 จุดเปิดศาลาลับ','Visit 5 sites to unlock','探索五处解锁秘亭'))+'</div>'
  const entry=stop114>=0?btn(spots[stop114][0]+' ›',spots[stop114][1]):''
- pop(t('แผนที่วังหลวง','Palace map','皇宫地图'),t('แตะจุดหมาย · เริ่มใหม่วันจันทร์ UTC','Tap to travel · Monday UTC reset','点击前往 · 周一 UTC 重置'),map+'<div id="alert118" role="status"></div>'+mission+entry+btn('🏮 '+t('ลานเทศกาล · พบผู้เล่น','Festival plaza · Meet players','灯会广场 · 遇见玩家'),'plaza116()')+extra115(day,n)+'<section class="pair106">'+btn(day?'☾ '+t('ยามค่ำ','Night','夜景'):'☀ '+t('ยามเช้า','Day','日景'),'sun113='+!day+';map112()')+btn('☁ '+weatherName(),'sky114()')+'</section><div class="party114">'+party.map(icon113).join('')+'</div>'+btn('🏮 '+t('กลับวังออนไลน์','Back','返回'),'lights103()'))
+ pop(t('แผนที่วังหลวง','Palace map','皇宫地图'),t('แตะจุดหมาย · เริ่มใหม่วันจันทร์ UTC','Tap to travel · Monday UTC reset','点击前往 · 周一 UTC 重置'),map+'<div id="alert118" role="status"></div>'+mission+entry+quest123(seen)+btn('🏮 '+t('ลานเทศกาล · พบผู้เล่น','Festival plaza · Meet players','灯会广场 · 遇见玩家'),'plaza116()')+extra115(day,n)+'<section class="pair106">'+btn(day?'☾ '+t('ยามค่ำ','Night','夜景'):'☀ '+t('ยามเช้า','Day','日景'),'sun113='+!day+';map112()')+btn('☁ '+weatherName(),'sky114()')+'</section><div class="party114">'+party.map(icon113).join('')+'</div>'+btn('🏮 '+t('กลับวังออนไลน์','Back','返回'),'lights103()'))
  visitors117()
 }
 function room112(a){
@@ -665,4 +667,40 @@ function shop122(a,names,owned){
 function award122(a){
  const t=tr48
  return '<section class="quest118"><b>'+t('ผลสัปดาห์ก่อน','Last week','上周结果')+'</b>'+(!a.best?t('ไม่มีคะแนนโหวต','No votes','暂无投票'):t('สูงสุด','Highest','最高')+' ♥ '+a.best+' · '+t('ของฉัน','Mine','我的')+' ♥ '+a.ownVotes)+(a.best>0&&a.ownVotes===a.best?btn(a.collected?t('รับแล้ว ✓','Claimed ✓','已领取 ✓'):t('รับรางวัล +3 ตรา','Claim 3 seals','领取三枚印记'),"contest121('award122')",!!a.collected):'')+'<small>'+t('อันดับหนึ่งร่วมรับคนละ 3 ตราเมื่อมีคะแนน รับได้ในสัปดาห์ถัดไป','All first-place ties with votes earn 3 seals each. Claim the following week.','有票并列第一各得三枚印记，次周领取')+'</small></section>'
+}
+
+function quest123(seen){
+ if(mapState113.cat123)return ''
+ const t=tr48,market=seen.includes('site3'),friend=seen.includes('site4')
+ const hint=!market?t('แม่ค้าเห็นลูกแมวคาบถุงผ้าวิ่งผ่านแผงปลา','A kitten carrying a purse ran past the fish stall.','小猫叼着钱袋跑过鱼摊。'):!friend?t('พบรอยเท้าเล็ก ๆ มุ่งไปยังตำหนักสหาย','Tiny paw prints lead to a friend’s door.','小爪印通往好友宫殿。'):t('ลูกแมวสามสีซุกอยู่ใต้โคมไฟ มันเดินตามท่านมาแล้ว','A calico kitten peeks from under a lantern and follows you.','三花猫从灯下探头，跟了过来。')
+ return '<section class="quest118"><b>🐾 '+t('ตามหาเจ้าถุงทอง','Find Goldpouch','寻找小金袋')+' · '+(+market+ +friend)+'/2</b><small>'+hint+'</small>'+(market&&friend?btn(t('พากลับตำหนัก','Adopt kitten','带回宫殿'),'court104(15)'):btn(!market?t('ไปตลาดกลาง','Visit market','前往市场'):t('ไปเยี่ยมสหาย','Visit friends','拜访好友'),'travel114('+(market?4:3)+')'))+'</section>'
+}
+function cat123(level){
+ return `<svg class="cat123" viewBox="0 0 180 146" aria-hidden="true">
+ <ellipse cx="91" cy="132" rx="76" ry="9" fill="#200d1e" opacity=".42"/>
+ <g stroke="#482333" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+ <g class="tail123" fill="none"><path d="M110 121Q163 138 156 100Q151 74 164 71" stroke="#452435" stroke-width="20"/><path d="M110 121Q163 138 156 100Q151 74 164 71" stroke="#df8436" stroke-width="15"/><path d="M156 98L155 92" stroke="#493037" stroke-width="15"/><path d="M158 79Q160 73 164 71" stroke="#fff0d7" stroke-width="15"/></g>
+ <path fill="#fff1d7" d="M57 74Q28 104 45 128Q62 139 89 128Q129 143 137 121Q139 94 110 75Z"/>
+ <path fill="#493038" stroke="none" d="M107 81Q133 91 135 117Q108 123 107 81"/>
+ <path fill="#fff3dc" d="M64 99L62 117Q42 134 76 133L82 126L91 133Q125 135 105 117L103 99"/>
+ <g class="head123">
+ <path fill="#fff4db" d="M36 55L32 14Q31 4 62 26Q84 18 106 26Q139 2 136 18L132 55Q146 94 84 95Q19 91 36 55Z"/>
+ <path stroke="none" fill="#ec983a" d="M34 16Q37 9 62 28L80 24Q71 50 37 56Z"/>
+ <path stroke="none" fill="#483038" d="M91 24L107 28Q137 7 135 19L130 57Q101 56 91 24Z"/>
+ <path fill="#f19b93" stroke="none" d="M40 22L44 42L55 32ZM128 22L114 32L125 42Z"/>
+ <g class="eyes123" fill="#342334"><ellipse cx="61" cy="61" rx="6" ry="8"/><ellipse cx="107" cy="61" rx="6" ry="8"/><path stroke="#fff" d="M59 58h1M105 58h1"/></g>
+ <path fill="#d76964" d="M80 67H88L84 71Z"/><path fill="none" d="M73 73Q79 80 84 71Q90 80 96 73M47 70L25 66M47 75L26 79M121 70L143 66M121 75L143 79"/>
+ <path d="M58 91Q84 101 111 91L105 100Q83 109 62 100Z" fill="#c01d40"/>
+ <circle cx="84" cy="104" r="8" fill="${level>=50?'#8ce8c4':'#ffd05e'}"/><path d="M81 108H87M84 108V112"/>
+ ${level>=100?'<path fill="#ffdc62" d="M113 37L103 25L118 28L124 14L128 30L142 30L130 40Z"/>':''}
+ </g></g></svg>`
+}
+function pet123(a,visit,mode){
+ const t=tr48
+ if(!a.cat123)return visit?'':btn('🐾 '+t('ตามหาเจ้าถุงทอง','Find Goldpouch','寻找小金袋'),'lights103(false,true)')
+ const love=Math.min(100,(a.meals123||0)*10)
+ const mood=love>=100?t('คู่ใจ','Soulmate','知己'):love>=50?t('ไว้ใจ','Trusting','信赖'):t('กำลังทำความรู้จัก','Getting acquainted','初识')
+ return '<section class="pet123 '+(moving?'play123':'')+'">'+cat123(love)+'<div><b>'+t('เจ้าถุงทอง','Goldpouch','小金袋')+'</b><small>'+mood+' · ♥ '+love+'/100</small><progress value="'+love+'" max="100"></progress>'+
+ (visit?'':btn(a.fed123?t('อิ่มแล้ววันนี้','Fed today','今日已喂'):t('ให้อาหาร','Feed','喂食')+(love<100?' +10 ♥':''),'court104(16)',!!a.fed123)+'<small>'+t('วันละครั้ง · 00:00 UTC','Daily · 00:00 UTC','每天 UTC 零点')+'</small>')+'</div>'+
+ (mode===16&&a.changed?'<strong aria-live="polite">♥ '+t('เมี้ยว!','Meow!','喵！')+'</strong>':'')+'</section>'
 }

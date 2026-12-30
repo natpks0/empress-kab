@@ -1002,3 +1002,16 @@ dialog .city112 button.npc115{width:15%;aspect-ratio:1;min-height:0;padding:0;bo
 @keyframes water122{to{stroke-dashoffset:-18}}
 @keyframes drift122{to{top:105%;transform:translateX(-14px) rotate(270deg)}}
 @media(prefers-reduced-motion:reduce){.season122>i{display:none}.stream122{animation:none}}
+.pet123{display:grid;grid-template-columns:42% 1fr;align-items:center;position:relative;gap:4px;margin:10px auto;padding:9px;color:#ffe6b6;border:1px solid #dbad63;border-radius:14px;background:radial-gradient(circle at 22% 50%,#a4533b,#4c1728 50%,#300f22)}
+.pet123 small,.pet123 progress,.cat123{display:block;width:100%}
+.pet123 progress{height:10px;accent-color:#fa6891;margin:5px auto}
+.pet123 button{padding:6px 2px;min-height:44px;margin:4px auto}
+.pet123 strong{position:absolute;left:5%;top:3px;background:#661637;border-radius:16px;padding:2px 9px;color:#ffcadc}
+@media(prefers-reduced-motion:no-preference){
+.play123 .tail123{transform-origin:110px 121px;animation:tail123 1.9s ease-in-out infinite alternate}
+.play123 .eyes123{transform-origin:84px 61px;animation:blink123 4.6s infinite}
+.play123 .head123{transform-origin:84px 94px;animation:nod123 3.1s ease-in-out infinite alternate}
+.play123 strong{animation:bloom120 .5s ease-out}}
+@keyframes tail123{from{transform:rotate(-12deg)}to{transform:rotate(9deg)}}
+@keyframes blink123{0%,91%,96%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+@keyframes nod123{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}

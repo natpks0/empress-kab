@@ -1,4 +1,4 @@
-EMPRESS KAB 12.2.0 | Build asset inventory
+EMPRESS KAB 12.3.0 | Build asset inventory
 ASSETS.tsv lists all 33 packaged WebP images and six MP3 files.
 Image candidates were compared with the project generated_images PNGs using downsampled RGB correlation. Audio candidates were matched against time-aligned local Sound WAV sources. The tap was exported directly from the same WAV as jade with an end fade. Correlation is a similarity check, not proof of authorship or an assessment of third-party rights. No independent trademark, license, or commercial clearance review was performed.
 
@@ -11,3 +11,4 @@ v11.4 generated full-length empress and secret pavilion illustration, exported a
 11.5 generated sprite sheet and observatory converted from listed PNGs.
 12.1 Furniture art is original inline SVG in online101.js.
 12.2 Original SVG lotus lamp, jade fountain and golden tower.
+12.3 Original inline SVG calico kitten, animated head, tail and eyes.
