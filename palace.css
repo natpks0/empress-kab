@@ -850,3 +850,9 @@ main.titleMode .throne>.portal101{order:3}
 .party105:after{content:'✧　❀　✧';position:absolute;top:0;left:12%;pointer-events:none;color:#ffcd95;animation:glow106 5s infinite}
 @keyframes seat106{from{opacity:0;transform:translateY(14px)}}
 @keyframes glow106{from{transform:translateY(120px);opacity:0}50%{opacity:1}to{transform:translate(50px,-25px);opacity:0}}}
+.banner107{padding:88px 6px 8px;border:2px solid #eabe70;border-radius:14px;background:linear-gradient(transparent,#290613f5),url(bazaar.webp) center/cover;color:#ffe6aa;text-align:center}
+.letter107{background-image:linear-gradient(transparent,#290613f5),url(letter40.webp)}
+.stock107{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px 0}
+.stock107>div{background:linear-gradient(#702739,#280917);color:#ffebc4;text-align:center;border:1px solid #c89858;border-radius:10px;padding:8px 2px;overflow-wrap:anywhere}
+.stock107 button{padding:4px;min-height:44px;font-size:14px}
+.compose107 select{width:100%;padding:10px 4px;border-radius:8px;margin-top:5px;background:#fff1dd;color:#471324;font:inherit}

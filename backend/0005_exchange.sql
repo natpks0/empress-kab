@@ -1,0 +1,1 @@
+CREATE TABLE exchange107 (lot INTEGER PRIMARY KEY AUTOINCREMENT, seller TEXT NOT NULL, item TEXT NOT NULL, buyer TEXT, stamp INTEGER NOT NULL, UNIQUE(seller,item,stamp));

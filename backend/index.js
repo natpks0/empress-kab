@@ -38,6 +38,7 @@ async function lights(db,sql,id,action,now){
 }
 async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  const me=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id)))).slice(0,6).map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()
+ if(['shop','sell','buy','cancel','mail','bonus'].includes(op))return shop107(db,q,me,day,week,op,choice,to)
  if(['season','enter','vote','clan','march'].includes(op))return season106(db,q,me,day,week,op,choice)
  const jobs=[q("INSERT OR IGNORE INTO palace_social VALUES(?,?,'home',0)",me,me)]
  const seen=Date.now()
@@ -89,4 +90,33 @@ async function season106(db,q,me,day,week,op,v){
  const rows=await db.batch(jobs)
  const [mine,top,ballot,war,teams]=rows.slice(-5).map(r=>r.results)
  return reply(200,{me,mine:Object.fromEntries(mine.map(x=>[x.kind,x.choice])),top,ballot,war,teams,changed:jobs.length>5&&!!rows[0].meta.changes})
+}
+async function shop107(db,q,me,day,week,op,v,to){
+ const jobs=[],items=['flower','jade','fan']
+ const money="30+10*(SELECT count(*) FROM exchange107 WHERE seller=? AND buyer IS NOT NULL AND item!='reward')-10*(SELECT count(*) FROM exchange107 WHERE buyer=? AND item!='reward')+20*(SELECT count(*) FROM exchange107 WHERE seller=? AND item='reward')"
+ const stock="(SELECT count(*) FROM palace_social WHERE dst=? AND kind=?)+(SELECT count(*) FROM exchange107 WHERE buyer=? AND item=?)-(SELECT count(*) FROM exchange107 WHERE seller=? AND item=?)"
+ const args=i=>[me,i,me,i,me,i]
+ if(op==='sell'){
+ if(![0,1,2].includes(v))return reply(400)
+ const item=items[v]
+ jobs.push(q("INSERT OR IGNORE INTO exchange107(seller,item,stamp) SELECT ?,?,? WHERE "+stock+">0",me,item,day,...args(item)))
+ }
+ if(op==='buy'||op==='cancel'){
+ if(!Number.isSafeInteger(v)||v<1)return reply(400)
+ jobs.push(op==='buy'?q("UPDATE exchange107 SET buyer=? WHERE lot=? AND seller<>? AND buyer IS NULL AND "+money+">=10",me,v,me,me,me,me):q("DELETE FROM exchange107 WHERE seller=? AND lot=? AND buyer IS NULL",me,v))
+ }
+ if(op==='mail'){
+ if(![0,1,2].includes(v)||typeof to!=='string'||!/^[0-9A-F]{12}$/.test(to)||to===me)return reply(400)
+ jobs.push(q("INSERT OR IGNORE INTO palace_social SELECT ?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND kind LIKE 'note%' AND stamp=?) AND EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND kind='friend') AND EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND kind='friend')",me,to,'note'+v,day,me,to,day,me,to,to,me))
+ }
+ const eligible="EXISTS(SELECT 1 FROM seasons WHERE player=? AND period>=? AND period<? AND kind IN ('enter','march'))"
+ if(op==='bonus')jobs.push(q("INSERT OR IGNORE INTO exchange107(seller,item,buyer,stamp) SELECT ?,'reward',?,? WHERE "+eligible,me,me,week,me,week-7,week))
+ jobs.push(q("SELECT "+money+" coins,"+eligible+" eligible,EXISTS(SELECT 1 FROM exchange107 WHERE seller=? AND item='reward' AND stamp=?) claimed",me,me,me,me,week-7,week,me,week),
+ ...items.map(i=>q("SELECT "+stock+" n, EXISTS(SELECT 1 FROM exchange107 WHERE seller=? AND item=? AND stamp=?) listed",...args(i),me,i,day)),
+ q("SELECT lot,seller,item FROM exchange107 WHERE buyer IS NULL ORDER BY seller=? DESC,lot DESC LIMIT 30",me),
+ q("SELECT src,kind,stamp FROM palace_social WHERE dst=? AND kind IN ('flower','jade','fan','note0','note1','note2') ORDER BY stamp DESC LIMIT 30",me),
+ q("SELECT dst FROM palace_social WHERE src=? AND kind='friend' INTERSECT SELECT src FROM palace_social WHERE dst=? AND kind='friend'",me,me))
+ const res=await db.batch(jobs)
+ const [account,f,j,p,lots,inbox,friends]=res.slice(-7).map(r=>r.results)
+ return reply(200,{me,...account[0],inventory:[f[0],j[0],p[0]],lots,inbox,friends:friends.map(x=>x.dst),changed:jobs.length>7&&!!res[0].meta.changes})
 }
