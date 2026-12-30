@@ -1,3 +1,5 @@
+const purse="SELECT coalesce(sum(CASE WHEN kind='win122' THEN 3 ELSE 1 END),0)-(SELECT coalesce(sum(CAST(choice AS INTEGER)),0) FROM seasons WHERE player=? AND kind IN ('decor','shop122')) balance FROM seasons WHERE player=? AND kind IN ('tribute','secret','star','duet','toast','trio120','win122')"
+const podium122="SELECT choice code,count(*) votes FROM seasons WHERE period=? AND kind='vote121' GROUP BY choice ORDER BY votes DESC,choice"
 const reply=(status,data={})=>Response.json(data,{status,headers:{'cache-control':'no-store'}})
 export default {async fetch(req,env){
  const url=new URL(req.url)
@@ -43,8 +45,9 @@ async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  const hasPlum120="EXISTS(SELECT 1 FROM seasons s WHERE s.kind='duet' AND s.player=p.src GROUP BY CAST((s.period+3)/7 AS INTEGER) HAVING count(*)>=3)"
  const jewel118=hasPlum120+" jewel"
  const look120="(SELECT CAST(choice AS INTEGER) FROM seasons WHERE period=0 AND kind='outfit120' AND player=p.src) outfit"
- if(['gallery121','enter121','leave121','vote121'].includes(op)){
+ if(['gallery121','enter121','leave121','vote121','award122'].includes(op)){
  const jobs=[]
+ if(op==='award122')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'win122',?,'3' FROM ("+podium122+") WHERE code=? AND votes=(SELECT max(votes) FROM ("+podium122+"))",week-7,me,week-7,me,week-7))
  if(op==='enter121')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'show121',s.player,CAST(h.room AS TEXT)||s.choice FROM seasons s JOIN hosts h ON h.code=s.player WHERE s.period=0 AND s.kind='room121' AND s.player=? AND s.choice<>'000'",week,me))
  if(op==='leave121')jobs.push(q("DELETE FROM seasons WHERE period=? AND kind='show121' AND player=?",week,me))
  if(op==='leave121')jobs.push(q("DELETE FROM seasons WHERE period=? AND kind='vote121' AND choice=?",week,me))
@@ -53,10 +56,11 @@ async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'vote121',?,player FROM seasons WHERE period=? AND kind='show121' AND player=?",week,me,week,to))
  }
  const page=Number.isInteger(choice)&&choice>=0&&choice<100000?choice:0
+ jobs.push(q("SELECT coalesce(max(votes),0) best,coalesce(max(CASE WHEN code=? THEN votes END),0) ownVotes,EXISTS(SELECT 1 FROM seasons WHERE player=? AND kind='win122' AND period=?) collected FROM ("+podium122+")",me,me,week-7,week-7))
  jobs.push(q("SELECT (SELECT choice FROM seasons WHERE period=? AND kind='vote121' AND player=?) voted,(SELECT choice FROM seasons WHERE period=? AND kind='show121' AND player=?) mine,(SELECT choice FROM seasons WHERE period=0 AND kind='room121' AND player=?) layout,count(*) total FROM seasons WHERE period=? AND kind='show121'",week,me,week,me,me,week),
  q("SELECT e.player code,e.choice design,count(v.player) votes FROM seasons e LEFT JOIN seasons v ON v.period=e.period AND v.kind='vote121' AND v.choice=e.player WHERE e.period=? AND e.kind='show121' GROUP BY e.player,e.choice ORDER BY votes DESC,e.player LIMIT 4 OFFSET ?",week,page*4))
  const r=await db.batch(jobs)
- return reply(200,{...r.at(-2).results[0],me,page,entries:r.at(-1).results,changed:r.length>2&&!!r[0].meta.changes})
+ return reply(200,{...r.at(-3).results[0],...r.at(-2).results[0],me,page,entries:r.at(-1).results,changed:r.length>3&&!!r[0].meta.changes})
  }
  if(op==='visitors'){
  const now=Date.now()
@@ -119,9 +123,15 @@ async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  if(['season','enter','vote','clan','march','stamp'].includes(op))return season106(db,q,me,day,week,op,choice)
  const jobs=[q("INSERT OR IGNORE INTO palace_social VALUES(?,?,'home',0)",me,me)]
  const seen=Date.now()
+ if(op==='buy122'){
+ if(![6,7,8].includes(gift))return reply(400)
+ const cost=gift-4
+ jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'shop122',?,? FROM ("+purse+") WHERE balance>=?",gift,me,String(cost),me,me,cost))
+ }
  if(op==='furnish121'){
- if(typeof gift!=='string'||!/^[0-5]{3}$/.test(gift))return reply(400)
- jobs.push(q("INSERT OR REPLACE INTO seasons VALUES(0,'room121',?,?)",me,gift))
+ if(typeof gift!=='string'||!/^[0-8]{3}$/.test(gift))return reply(400)
+ const needed=[...new Set(gift)].filter(x=>+x>5).length
+ jobs.push(q("INSERT OR REPLACE INTO seasons SELECT 0,'room121',?,? WHERE (SELECT count(*) FROM seasons WHERE player=? AND kind='shop122' AND instr(?,CAST(period AS TEXT))>0)=?",me,gift,me,gift,needed))
  }
  const tasks120="SELECT EXISTS(SELECT 1 FROM seasons WHERE player=? AND period=? AND kind='duet') greeted, EXISTS(SELECT 1 FROM seasons WHERE player=? AND period=? AND kind='toast') toastedToday, EXISTS(SELECT 1 FROM palace_social WHERE src=? AND stamp=? AND kind IN ('flower','jade','fan','pearl','phoenix')) gifted, EXISTS(SELECT 1 FROM seasons WHERE player=? AND period=? AND kind='trio120') claimed120"
  const args120=[me,day,me,day,me,day,me,day]
@@ -162,14 +172,15 @@ async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  const [edges,flowers,badges,sent]=res.slice(-4)
  const friends=edges.results.filter(x=>x.src===me&&edges.results.some(y=>y.src===x.dst)).map(x=>x.dst)
  const guest=friends.includes(to)?to:me
- const [tasks,look,extras,stats,profiles,seats]=await db.batch([
+ const [cash,stock,tasks,look,extras,stats,profiles,seats]=await db.batch([
+ q(purse,me,me),q("SELECT period FROM seasons WHERE kind='shop122' AND player=?",me),
  q(tasks120,...args120),
  q("SELECT "+jewel118+","+look120+",(SELECT choice FROM seasons WHERE period=0 AND kind='room121' AND player=p.src) layout FROM (SELECT ? src) p",guest),
  q("SELECT "+bond+" points, EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND kind IN ('pearl','phoenix') AND stamp BETWEEN ? AND ?) specialSent,(SELECT count(*) FROM palace_social WHERE dst=? AND kind='toast' AND stamp=?) cheers, EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND kind='toast' AND stamp=?) toasted, EXISTS(SELECT 1 FROM seasons WHERE kind='toast' AND player=? AND period=?) earned",me,guest,guest,me,me,guest,week,week+6,guest,day,me,guest,day,me,day),
  q("SELECT sum(kind='pearl') pearls,sum(kind='phoenix') phoenix,sum(kind='flower') flowers,sum(kind='badge') badges,sum(kind='jade') jade,sum(kind='fan') fan FROM palace_social WHERE dst=?",guest),
  q("SELECT code,face,room,seen>=? recent,EXISTS(SELECT 1 FROM palace_social WHERE src=code AND dst=code AND kind='party' AND stamp=?) hosting FROM hosts WHERE code=? OR code IN (SELECT dst FROM palace_social WHERE src=? AND kind='friend' INTERSECT SELECT src FROM palace_social WHERE dst=? AND kind='friend')",seen-300000,day,me,me,me),
  q("SELECT coalesce(face,0) face,src=? mine FROM palace_social LEFT JOIN hosts ON code=src WHERE dst=? AND kind='party' AND stamp=? ORDER BY src=dst DESC,src",me,guest,day)])
- return reply(200,{tasks120:tasks.results[0],...look.results[0],...extras.results[0],me,guest,profiles:profiles.results,seats:seats.results,changed:mutation&&!!res[1].meta.changes,friends,requests:edges.results.filter(x=>x.dst===me&&!friends.includes(x.src)).map(x=>x.src),pending:edges.results.filter(x=>x.src===me&&!friends.includes(x.dst)).map(x=>x.dst),...flowers.results[0],...badges.results[0],sent:sent.results.map(x=>x.dst),stats:stats.results[0]})
+ return reply(200,{seals:cash.results[0].balance,stock122:stock.results.map(x=>x.period),tasks120:tasks.results[0],...look.results[0],...extras.results[0],me,guest,profiles:profiles.results,seats:seats.results,changed:mutation&&!!res[1].meta.changes,friends,requests:edges.results.filter(x=>x.dst===me&&!friends.includes(x.src)).map(x=>x.src),pending:edges.results.filter(x=>x.src===me&&!friends.includes(x.dst)).map(x=>x.dst),...flowers.results[0],...badges.results[0],sent:sent.results.map(x=>x.dst),stats:stats.results[0]})
 }
 async function season106(db,q,me,day,week,op,v){
  const jobs=[]
@@ -270,7 +281,7 @@ async function league111(db,q,me,day,week,op,to,choice){
  if(op==='rankBonus')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'rankBonus',?,'15' FROM ("+prior+") WHERE place<=10",week,me,...args))
  if(op==='teamBonus')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'teamBonus',?,'5' FROM seasons WHERE kind='tribute' AND period>=? AND choice IN (SELECT choice FROM seasons WHERE kind='tribute' AND period>=? AND player=?) GROUP BY choice HAVING count(*)>=6 AND count(DISTINCT player)>=2",week,me,week,week,me))
  const mutual="SELECT dst FROM palace_social WHERE src=? AND kind='friend' INTERSECT SELECT src FROM palace_social WHERE dst=? AND kind='friend'"
- const purse="SELECT count(*)-(SELECT coalesce(sum(CAST(choice AS INTEGER)),0) FROM seasons WHERE player=? AND kind='decor') balance FROM seasons WHERE player=? AND kind IN ('tribute','secret','star','duet','toast','trio120')"
+
  if(op==='exchange'){
  if(![1,2,3].includes(choice))return reply(400)
  jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'decor',?,? FROM ("+purse+") WHERE balance>=?",choice,me,String(choice),me,me,choice))

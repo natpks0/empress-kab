@@ -98,7 +98,7 @@ async function court104(mode=0,to='',gift=0){
  const key=localStorage.getItem('ek.lights103')
  if(!key)throw Error()
  const id=hex102(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)))
- const op=['home','claim','add','visit','gift','remove','style','host','join','special','toast','wear120','trio120','furnish121'][mode]
+ const op=['home','claim','add','visit','gift','remove','style','host','join','special','toast','wear120','trio120','furnish121','buy122'][mode]
  const r=await fetch('/api/lights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,payload:{op,to,gift,...style}}),signal:AbortSignal.timeout(12000)})
  if(!r.ok)throw Error()
  const a=await r.json()
@@ -615,12 +615,18 @@ function furniture121(n){
  '<path fill="#742330" d="M45 88V56H55V88L71 92H29Z"/><path fill="#ffad42" d="M50 3L76 16L70 56H30L24 16Z"/><path fill="#ce352e" d="M24 16H76L70 23H30ZM29 50H71V56H29Z"/><path d="M50 23V49M37 23L40 49M63 23L60 49"/><ellipse class="glow121" cx="50" cy="36" rx="14" ry="13" fill="#fff9b5" stroke="none"/>',
  '<path d="M50 60Q20 35 34 8M48 58Q76 32 67 10M47 48L16 33M54 45L86 24" stroke="#42241a" stroke-width="4"/>'+[[32,11],[22,29],[42,22],[64,14],[80,26],[60,36],[15,38],[76,9]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="8" fill="#ff94b3"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="#fff2cf"/>').join('')+'<path fill="#447887" d="M35 47H65Q56 55 70 68Q75 82 60 93H40Q25 82 30 68Q44 55 35 47Z"/><path d="M32 70Q50 85 68 70M35 86H65"/>',
  '<path fill="#762033" d="M5 92V18L30 24V10H70V24L95 18V92H87V85H13V92ZM30 22V85M70 22V85"/><path fill="#f1c280" d="M36 17H64V77H36Z"/><path fill="#8a4231" d="M36 62L49 39L55 52L64 43V77H36Z"/><circle cx="54" cy="30" r="7" fill="#da5640"/>',
- '<path fill="#802934" d="M12 92V34Q12 17 26 21H74Q88 17 88 34V92H77V79H23V92Z"/><path fill="#e6b762" d="M21 29H79V55H21Z"/><path fill="#44908b" d="M12 55H88V72H12Z"/><path d="M34 30V54M50 30V54M66 30V54M15 63H85"/><circle cx="50" cy="63" r="4" fill="#ffdd88"/>'
+ '<path fill="#802934" d="M12 92V34Q12 17 26 21H74Q88 17 88 34V92H77V79H23V92Z"/><path fill="#e6b762" d="M21 29H79V55H21Z"/><path fill="#44908b" d="M12 55H88V72H12Z"/><path d="M34 30V54M50 30V54M66 30V54M15 63H85"/><circle cx="50" cy="63" r="4" fill="#ffdd88"/>',
+ '<path fill="#194541" d="M7 82Q50 70 93 82L88 92H12Z"/><path fill="#b98645" d="M19 76Q50 60 81 76L76 82H24Z"/><path fill="#398c88" d="M50 74Q15 79 8 47Q41 46 50 74Q58 47 92 47Q85 79 50 74Z"/><path fill="#da5689" d="M50 73Q18 67 24 30Q49 38 50 73Q51 38 76 30Q82 67 50 73Z"/><path fill="#ffd0bc" d="M50 73Q25 49 50 15Q75 49 50 73Z"/><circle class="glow121" cx="50" cy="43" r="12" fill="#ffe594" stroke="none"/>',
+ '<path fill="#2e675e" d="M17 92L21 74H79L83 92Z"/><path fill="#a66035" d="M40 76L45 34H55L60 76Z"/><path fill="#438a92" d="M10 50Q50 58 90 50Q83 78 50 75Q17 78 10 50ZM24 26Q50 33 76 26Q69 45 50 43Q31 45 24 26Z"/><g fill="none" stroke="#aaefff" stroke-width="3" class="stream122"><path d="M50 27Q49 3 33 20M50 27Q51 3 67 20M30 35Q19 30 21 55M70 35Q81 30 79 55M36 40V56M64 40V56"/></g><circle cx="50" cy="12" r="5" fill="#ffe39f"/>',
+ '<path fill="#a73330" d="M21 89V54H79V89ZM29 49V28H71V49Z"/><path fill="#ffdc73" d="M29 83V61H39V83ZM61 83V61H71V83ZM44 89V63Q50 55 56 63V89ZM41 48V34H59V48Z"/><path fill="#214450" d="M50 4Q39 28 15 21Q20 35 50 31Q80 35 85 21Q61 28 50 4ZM50 32Q27 53 5 44Q12 61 50 55Q88 61 95 44Q73 53 50 32Z"/><path fill="#885236" d="M11 87H89V95H11Z"/><circle cx="50" cy="6" r="4" fill="#ffe9a5"/>'
  ]
  return '<svg aria-hidden="true" viewBox="0 0 100 100" stroke="'+gold+'" stroke-width="2" stroke-linejoin="round" fill="'+wood+'">'+art[n]+'</svg>'
 }
 function room121(room,layout){
- return '<div class="room121 style105-'+room+'">'+Array.from(layout,furniture121).join('')+'</div>'
+ const season=Math.floor(((new Date().getUTCMonth()+1)%12)/3)
+ const label=tr48(['เหมันต์','วสันต์','คิมหันต์','สารท'],['Winter','Spring','Summer','Autumn'],['冬','春','夏','秋'])[season]
+ const fx=moving?Array.from({length:8},(_,i)=>'<i style="left:'+(7+i*12)+'%;animation-delay:-'+(i*.83)+'s"></i>').join(''):''
+ return '<div class="room121 style105-'+room+' season122 s122'+season+'"><small>'+label+'</small>'+fx+Array.from(layout,furniture121).join('')+'</div>'
 }
 function layout121(){
  return [0,1,2].map(i=>document.getElementById('place121'+i).value).join('')
@@ -628,8 +634,10 @@ function layout121(){
 function salon121(a,room,visit){
  const t=tr48,layout=a.layout||'000'
  if(visit)return a.layout&&layout!=='000'?room121(room,layout):''
- const items=t(['ว่าง','โต๊ะชา','โคมไฟ','แจกัน','ฉากกั้น','เก้าอี้'],['Empty','Tea table','Lamp','Vase','Screen','Chair'],['空','茶几','宫灯','花瓶','屏风','座椅'])
- return '<details class="edit105"><summary>❖ '+t('จัดตำหนัก','Furnish residence','布置宫殿')+'</summary><div id="preview121">'+room121(room,layout)+'</div><div class="slots121">'+t(['ซ้าย','กลาง','ขวา'],['Left','Center','Right'],['左','中','右']).map((name,i)=>'<label>'+name+'<select id="place121'+i+'" onchange="document.getElementById(\'preview121\').innerHTML=room121('+room+',layout121())">'+items.map((item,n)=>'<option value="'+n+'" '+(+layout[i]===n?'selected':'')+'>'+item+'</option>').join('')+'</select></label>').join('')+'</div>'+btn(t('บันทึกการจัดวาง','Save layout','保存布置'),"court104(13,'',layout121())")+'</details>'+btn('✧ '+t('ประกวดตำหนัก','Residence contest','宫殿评选'),'contest121()')
+ const extra=tr48(['โคมบัว','น้ำพุหยก','หอทอง'],['Lotus lamp','Jade fountain','Golden tower'],['莲灯','玉泉','金楼'])
+ const owned=a.stock122||[]
+ const items=t(['ว่าง','โต๊ะชา','โคมไฟ','แจกัน','ฉากกั้น','เก้าอี้'],['Empty','Tea table','Lamp','Vase','Screen','Chair'],['空','茶几','宫灯','花瓶','屏风','座椅']).concat(extra)
+ return shop122(a,extra,owned)+'<details class="edit105"><summary>❖ '+t('จัดตำหนัก','Furnish residence','布置宫殿')+'</summary><div id="preview121">'+room121(room,layout)+'</div><div class="slots121">'+t(['ซ้าย','กลาง','ขวา'],['Left','Center','Right'],['左','中','右']).map((name,i)=>'<label>'+name+'<select id="place121'+i+'" onchange="document.getElementById(\'preview121\').innerHTML=room121('+room+',layout121())">'+items.map((item,n)=>'<option value="'+n+'" '+(n>5&&!owned.includes(n)?'disabled ':'')+(+layout[i]===n?'selected':'')+'>'+item+'</option>').join('')+'</select></label>').join('')+'</div>'+btn(t('บันทึกการจัดวาง','Save layout','保存布置'),"court104(13,'',layout121())")+'</details>'+btn('✧ '+t('ประกวดตำหนัก','Residence contest','宫殿评选'),'contest121()')
 }
 async function contest121(op='gallery121',to='',page=0){
  if(busy103)return
@@ -645,7 +653,16 @@ async function contest121(op='gallery121',to='',page=0){
  const enter=a.mine?'<details><summary>'+t('ผลงานของฉัน','My entry','我的作品')+'</summary>'+show(a.mine)+btn(t('ถอนผลงานและคืนสิทธิ์โหวต','Withdraw and refund votes','撤回并退票'),"contest121('leave121')")+'</details>':a.layout&&a.layout!=='000'?btn(t('เผยแพร่แบบที่บันทึกและรหัสเพื่อน','Publish saved design and friend code','公开已保存布置和好友码'),"contest121('enter121')"):t('จัดวางอย่างน้อย 1 ชิ้นแล้วบันทึกก่อนส่ง','Save at least one furnishing first','请先保存至少一件家具')
  const cards=a.entries.map((e,i)=>'<article class="entry121"><b>#'+(page*4+i+1)+'　'+e.code+'　♥ '+e.votes+'</b>'+show(e.design)+(a.me===e.code?t('ของฉัน','Mine','我的'):btn(a.voted===e.code?'♥ ✓':t('โหวต','Vote','投票'),"contest121('vote121','"+e.code+"',"+page+")",!!a.voted))+'</article>').join('')
  dlg.close()
- pop(title,t('1 เสียงต่อสัปดาห์ · เริ่มใหม่วันจันทร์ UTC','One vote weekly · Monday UTC reset','每周一票 · 周一 UTC 重置'),enter+(cards||'<p>'+t('ยังไม่มีผลงาน','No entries yet','暂无作品')+'</p>')+'<section class="pair106">'+btn('‹', "contest121('gallery121','',"+(page-1)+")",page===0)+btn('›',"contest121('gallery121','',"+(page+1)+")",(page+1)*4>=a.total)+'</section>'+back)
+ pop(title,t('1 เสียงต่อสัปดาห์ · เริ่มใหม่วันจันทร์ UTC','One vote weekly · Monday UTC reset','每周一票 · 周一 UTC 重置'),award122(a)+enter+(cards||'<p>'+t('ยังไม่มีผลงาน','No entries yet','暂无作品')+'</p>')+'<section class="pair106">'+btn('‹', "contest121('gallery121','',"+(page-1)+")",page===0)+btn('›',"contest121('gallery121','',"+(page+1)+")",(page+1)*4>=a.total)+'</section>'+back)
  }catch{if(mark.isConnected&&dlg.open){dlg.close();pop(title,t('ตรวจการเชื่อมต่อ','Check connection','检查网络'),btn('↻','contest121()'))}}
  finally{busy103=false}
+}
+
+function shop122(a,names,owned){
+ const t=tr48
+ return '<details class="edit105"><summary>✦ '+t('ร้านเครื่องเรือน','Furnishing shop','家具铺')+' · '+(a.seals||0)+'</summary><small>'+t('ใช้ตราร่วมกับร้านตระกูล ซื้อครั้งเดียววางซ้ำได้','Uses house seals. Buy once and reuse.','共用家族印记，购买后可重复摆放')+'</small><div class="goods122">'+names.map((name,i)=>'<div>'+furniture121(i+6)+'<small>'+name+'</small>'+btn(owned.includes(i+6)?'✓':t('ซื้อ','Buy','购买')+' ✦'+(i+2),"court104(14,'',"+(i+6)+")",owned.includes(i+6)||!(a.seals>=i+2))+'</div>').join('')+'</div></details>'
+}
+function award122(a){
+ const t=tr48
+ return '<section class="quest118"><b>'+t('ผลสัปดาห์ก่อน','Last week','上周结果')+'</b>'+(!a.best?t('ไม่มีคะแนนโหวต','No votes','暂无投票'):t('สูงสุด','Highest','最高')+' ♥ '+a.best+' · '+t('ของฉัน','Mine','我的')+' ♥ '+a.ownVotes)+(a.best>0&&a.ownVotes===a.best?btn(a.collected?t('รับแล้ว ✓','Claimed ✓','已领取 ✓'):t('รับรางวัล +3 ตรา','Claim 3 seals','领取三枚印记'),"contest121('award122')",!!a.collected):'')+'<small>'+t('อันดับหนึ่งร่วมรับคนละ 3 ตราเมื่อมีคะแนน รับได้ในสัปดาห์ถัดไป','All first-place ties with votes earn 3 seals each. Claim the following week.','有票并列第一各得三枚印记，次周领取')+'</small></section>'
 }
