@@ -40,12 +40,14 @@ async function lights(db,sql,id,action,now){
 }
 async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  const me=await code108(id)
+ if(['league','found','enlist','tribute'].includes(op))return league111(db,q,me,day,week,op,to,choice)
+ if(['cloud','upload'].includes(op))return cloud111(db,q,id,op,choice)
  if(["hub","publish","hide","find","like","daily"].includes(op))return hub109(db,q,id,me,day,week,op,to)
  if(['shop','sell','buy','cancel','mail','bonus'].includes(op))return shop107(db,q,me,day,week,op,choice,to)
  if(['season','enter','vote','clan','march','stamp'].includes(op))return season106(db,q,me,day,week,op,choice)
  const jobs=[q("INSERT OR IGNORE INTO palace_social VALUES(?,?,'home',0)",me,me)]
  const seen=Date.now()
- if(op==='style'&&(!Number.isInteger(face)||face<0||face>15||!Number.isInteger(room)||room<0||room>2))return reply(400)
+ if(op==='style'&&(!Number.isInteger(face)||face<0||face>19||!Number.isInteger(room)||room<0||room>2))return reply(400)
  if(op==='gift'&&![0,1,2].includes(gift))return reply(400)
  if(['add','visit','gift','remove','join'].includes(op)&&(!/^[0-9A-F]{12}$/.test(to)||typeof to!=='string'||me===to))return reply(400)
  const mutual="EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND kind='friend') AND EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND kind='friend')"
@@ -76,7 +78,7 @@ async function season106(db,q,me,day,week,op,v){
  const theme=Math.floor(week/7)%4
  if(op==='stamp')jobs.push(q("INSERT OR IGNORE INTO seasons VALUES(?,'stamp',?,?)",day,me,String(theme)))
  if(op==='clan'||op==='enter'){
- if(!Number.isInteger(v)||v<0||v>=(op==='clan'?2:30))return reply(400)
+ if(!Number.isInteger(v)||v<0||v>=(op==='clan'?2:34))return reply(400)
  jobs.push(q('INSERT OR IGNORE INTO seasons VALUES(?,?,?,?)',week,op,me,String(v)))
  }
  if(op==='vote'){
@@ -149,4 +151,34 @@ async function hub109(db,q,id,me,day,week,op,to){
  const res=await db.batch(jobs)
  const [todo,state,suggest,top,result]=res.slice(-5).map(x=>x.results)
  return reply(200,{me,todo:todo[0],state,suggest,top,result,changed:jobs.length>5&&!!res[0].meta.changes})
+}
+async function league111(db,q,me,day,week,op,to,choice){
+ const jobs=[]
+ if(op==='found'){
+ if(!Number.isInteger(choice)||choice<0||choice>15)return reply(400)
+ jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'team',?,? WHERE NOT EXISTS(SELECT 1 FROM seasons WHERE period=? AND kind='member' AND player=?)",week,me,String(choice),week,me),
+ q("INSERT OR IGNORE INTO seasons SELECT ?,'member',?,? WHERE EXISTS(SELECT 1 FROM seasons WHERE period=? AND kind='team' AND player=?)",week,me,me,week,me))
+ }
+ if(op==='enlist'){
+ if(typeof to!=='string'||!/^[A-F0-9]{12}$/.test(to))return reply(400)
+ jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'member',?,player FROM seasons WHERE kind='team' AND period=? AND player=? AND (SELECT count(*) FROM seasons WHERE period=? AND kind='member' AND choice=?)<6",week,me,week,to,week,to))
+ }
+ if(op==='tribute')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'tribute',?,choice FROM seasons WHERE period=? AND kind='member' AND player=?",day,me,week,me))
+ const board="SELECT t.player code,t.choice name,(SELECT count(*) FROM seasons WHERE period=? AND kind='member' AND choice=t.player) members,(SELECT count(*) FROM seasons WHERE period>=? AND kind='tribute' AND choice=t.player) points FROM seasons t WHERE t.period=? AND t.kind='team'"
+ const changed=jobs.length
+ jobs.push(q(board+" ORDER BY points DESC,code LIMIT 10",week,week,week),q(board+" AND t.player=(SELECT choice FROM seasons WHERE player=? AND period=? AND kind='member')",week,week,week,me,week),q("SELECT player FROM seasons WHERE kind='tribute' AND period=? AND player=?",day,me))
+ const rows=await db.batch(jobs)
+ const [top,own,today]=rows.slice(-3).map(r=>r.results)
+ return reply(200,{top,own:own[0],today:!!today.length,changed:!!changed&&!!rows[0].meta.changes})
+}
+async function cloud111(db,q,id,op,choice){
+ const now=Date.now(),cutoff=now-30*86400000
+ const jobs=[]
+ if(op==='upload'){
+ if(typeof choice?.data!=='string'||choice.data.length<40||choice.data.length>140000||!/^[a-zA-Z0-9+/]+=*$/.test(choice.data)||!Number.isSafeInteger(choice.version))return reply(400)
+ jobs.push(q("DELETE FROM cloud111 WHERE updated<=?",cutoff),choice.version===0?q("INSERT OR IGNORE INTO cloud111 VALUES(?,?,?)",id,choice.data,now):q("UPDATE cloud111 SET data=?,updated=? WHERE owner=? AND updated=?",choice.data,now,id,choice.version))
+ }
+ jobs.push(q("SELECT data,updated FROM cloud111 WHERE owner=? AND updated>?",id,cutoff))
+ const rows=await db.batch(jobs)
+ return reply(200,{save:rows.at(-1).results[0],changed:jobs.length===3&&!!rows[1].meta.changes})
 }

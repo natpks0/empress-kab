@@ -1,6 +1,7 @@
-EMPRESS KAB 11.0.0 | Build asset inventory
-ASSETS.tsv lists all 26 packaged WebP images and six MP3 files.
+EMPRESS KAB 11.1.0 | Build asset inventory
+ASSETS.tsv lists all 27 packaged WebP images and six MP3 files.
 Image candidates were compared with the project generated_images PNGs using downsampled RGB correlation. Audio candidates were matched against time-aligned local Sound WAV sources. The tap was exported directly from the same WAV as jade with an end fade. Correlation is a similarity check, not proof of authorship or an assessment of third-party rights. No independent trademark, license, or commercial clearance review was performed.
 
 v10.0.0 verification
 The v9.9.0 tap.mp3 differed from the recorded digest. This build restores the matching 150 ms tap asset from project revision 61ea41f. Source names and correlations in ASSETS.tsv are prior project records. Original PNG and WAV files were not independently rechecked for this release.
+v11.1 added an original generated four-portrait atlas converted to WebP.
