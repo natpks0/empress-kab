@@ -1,4 +1,4 @@
-EMPRESS KAB v11.7.0
+EMPRESS KAB v11.8.0
 Open index.html through a static web server. For itch.io upload the ZIP as an HTML game with index.html at the archive root. The ZIP is a game build, not a backup of player saves. Export your slot through Settings before moving to another site or browser.
 
 Previous v10.0 release checks (Node VM, simulated DOM and storage)
@@ -10,7 +10,7 @@ Previous v10.0 release checks (Node VM, simulated DOM and storage)
 Outstanding checks
 Actual mobile and desktop browser layout, audible mix, system storage behavior, and itch.io embed have not been verified on devices. Independent commercial rights clearance is outstanding.
 
-11.7.0 Manual guest transfers on the official site only. Encrypted copies expire after 24 hours and are purged on subsequent uploads. Keep your code private. Local and file saves work independently.
+11.8.0 Manual guest transfers on the official site only. Encrypted copies expire after 24 hours and are purged on subsequent uploads. Keep your code private. Local and file saves work independently.
 Weekly festival and guest rankings on official site only. Three lanterns per day per browser. No cash or inventory rewards.
 Festival > Friends. Mutual friends exchange one peony per UTC day. Collect a weekly emblem at 100 community lights. Browser-specific, separate from story saves.
 10.5 Guest portraits, room themes, recent activity, gift selection and six-seat daily banquets. Visit a hosting friend to join.
@@ -26,3 +26,4 @@ Weekly league roster, recruitment switch, six tribute co-op quest, previous top 
 11.5 Map movement, three encounters and weekly observatory puzzle.
 11.6 Festival plaza: voluntary 5-minute presence, visits, gifting and a shared weekly lantern goal.
 11.7 Map visitor portraits on map open, friend greetings, daily duet seal and 100-lantern celebration.
+11.8 Map and plaza refresh every 20 seconds while visible. Pending replies and permanent plum brooch for 3 greeting days in a UTC week.

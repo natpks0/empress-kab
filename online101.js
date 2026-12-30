@@ -363,7 +363,7 @@ function map112(){
  const map='<div class="city112 '+(moving?'motion114 ':'')+(day?'day113':'night113')+'">'+spots.map(([name],i)=>btn((seen.includes('site'+i)?'✓ ':'')+name,'travel114('+i+')')).join('')+'<span class="weather114 '+weather+'114" aria-hidden="true">'+drops+'</span><span class="decor113">'+deco+'</span><span id="walker114" style="left:'+xy[0]+'%;top:'+xy[1]+'%"><span class="sprite115"></span></span>'+people115()+'<div id="visitors117"></div></div>'
  const mission='<div class="quest114">'+(stop114>=0&&seen.includes('site'+stop114)?'<strong>✧ '+clue114()[stop114]+'</strong>':'')+t('สำรวจวัง','Explore','探索')+' · '+n+'/5　'+(n===5?btn(seen.includes('secret')?t('ศาลาลับ ✓','Pavilion ✓','秘亭 ✓'):t('เปิดศาลาลับ','Secret pavilion','开启秘亭'),'box114()'):t('ครบ 5 จุดเปิดศาลาลับ','Visit 5 sites to unlock','探索五处解锁秘亭'))+'</div>'
  const entry=stop114>=0?btn(spots[stop114][0]+' ›',spots[stop114][1]):''
- pop(t('แผนที่วังหลวง','Palace map','皇宫地图'),t('แตะจุดหมาย · เริ่มใหม่วันจันทร์ UTC','Tap to travel · Monday UTC reset','点击前往 · 周一 UTC 重置'),map+mission+entry+btn('🏮 '+t('ลานเทศกาล · พบผู้เล่น','Festival plaza · Meet players','灯会广场 · 遇见玩家'),'plaza116()')+extra115(day,n)+'<section class="pair106">'+btn(day?'☾ '+t('ยามค่ำ','Night','夜景'):'☀ '+t('ยามเช้า','Day','日景'),'sun113='+!day+';map112()')+btn('☁ '+weatherName(),'sky114()')+'</section><div class="party114">'+party.map(icon113).join('')+'</div>'+btn('🏮 '+t('กลับวังออนไลน์','Back','返回'),'lights103()'))
+ pop(t('แผนที่วังหลวง','Palace map','皇宫地图'),t('แตะจุดหมาย · เริ่มใหม่วันจันทร์ UTC','Tap to travel · Monday UTC reset','点击前往 · 周一 UTC 重置'),map+'<div id="alert118" role="status"></div>'+mission+entry+btn('🏮 '+t('ลานเทศกาล · พบผู้เล่น','Festival plaza · Meet players','灯会广场 · 遇见玩家'),'plaza116()')+extra115(day,n)+'<section class="pair106">'+btn(day?'☾ '+t('ยามค่ำ','Night','夜景'):'☀ '+t('ยามเช้า','Day','日景'),'sun113='+!day+';map112()')+btn('☁ '+weatherName(),'sky114()')+'</section><div class="party114">'+party.map(icon113).join('')+'</div>'+btn('🏮 '+t('กลับวังออนไลน์','Back','返回'),'lights103()'))
  visitors117()
 }
 function room112(a){
@@ -486,19 +486,21 @@ async function plaza116(choice=0,code='',emoji=0){
  const a=await visit114('plaza',choice===3?0:choice)
  if(code)a.guests.sort((x,y)=>Number(y.code===code)-Number(x.code===code))
  if(!mark.isConnected||!dlg.open)return
- const guests=a.guests.map(g=>{
- const friend=g.sent&&g.incoming
- const label=friend?t('เยี่ยม · ส่งของขวัญ','Visit · Gift','拜访 · 送礼'):g.sent?t('รอตอบรับ','Pending','待确认'):g.incoming?t('รับเป็นสหาย','Accept','接受'):t('เพิ่มสหาย','Add friend','添加好友')
- return '<div class="guest116">'+icon113(g.face)+'<b>'+g.code+'</b>'+btn(label,"court104("+(friend?3:2)+",'"+g.code+"')",!!g.sent&&!friend)+'</div>'
- }).join('')
  dlg.close()
  pop(title,t('ผู้ที่เลือกแสดงตัวใน 5 นาทีที่ผ่านมา','Players who opted in within 5 minutes','五分钟内主动现身的玩家'),
- float117(a.total)+(reply?prize108(reply.changed?t('ส่งคำทักทายแล้ว','Greeting sent','已问候'):t('ไม่ได้ส่งซ้ำ','No new greeting','未重复发送')):'')+duet117(a)+'<section class="lantern116"><b>🏮 '+t('โคมรวมประจำสัปดาห์','Weekly community lanterns','本周共同点灯')+' · '+a.total+'</b><progress max="100" value="'+Math.min(a.total,100)+'"></progress>'+
- (a.total>=100?t('✧ จุดโคมครบ 100 ดวงแล้ว','✧ 100 lanterns lit!','✧ 已点亮一百盏灯'):t('เป้าหมาย 100 ดวง','Goal · 100','目标 100'))+
- (a.total>=100?btn(t('รับตราโคมทอง','Claim badge','领取金灯徽章'),'court104(1)'):'')+'<small>'+t('จุดโคมแล้วจะแสดงรหัส Guest และคะแนน · วันละ 3 ดวง','Lighting shows guest ID and score · 3 daily','点灯公开访客编号与分数 · 每日三盏')+'</small>'+btn(t('ร่วมจุดโคม','Light a lantern','点灯')+' · '+a.used+'/3','lights103(true)',a.used>=3)+'</section>'+
- (guests||'<p>'+t('ยังไม่มีผู้แสดงตัว ชวนสหายมาพบกันที่นี่','No visitors yet. Invite a friend.','暂无访客，邀请好友来吧')+'</p>')+
- '<small>'+t('แสดงรูปและรหัสเพื่อนแก่ทุกคน 5 นาที · เยี่ยมและส่งของได้เมื่อตอบรับกันแล้ว','Show portrait and code publicly for 5 minutes. Only friends can visit and send gifts.','公开头像和好友码五分钟，互为好友后可拜访送礼')+'</small>'+
- '<section class="pair106">'+(a.visible?btn(t('ซ่อนตัวทันที','Hide now','立即隐藏'),'plaza116(2)'):btn(t('แสดงตัว 5 นาที','Show for 5 min','现身五分钟'),'plaza116(1)'))+btn(t('↻ อัปเดต','↻ Refresh','↻ 刷新'),'plaza116()')+'</section>'+btn(t('กลับแผนที่','Map','地图'),'map112()'))
+ float117(a.total)+(reply?prize108(reply.changed?t('ส่งคำทักทายแล้ว','Greeting sent','已问候'):t('ไม่ได้ส่งซ้ำ','No new greeting','未重复发送')):'')+'<div id="live118">'+content118(a)+'</div>')
+ const root=document.getElementById('live118')
+ let previous=JSON.stringify(a)
+ poll118(root,async()=>{
+ const next=await visit114('plaza',0)
+ if(!root.isConnected||!dlg.open||JSON.stringify(next)===previous)return
+ const open=root.querySelector('details')?.open
+ root.innerHTML=content118(next)
+ if(open)root.querySelector('details').open=true
+ if(next.total>=100&&a.total<100)root.insertAdjacentHTML('beforebegin',float117(next.total))
+ a.total=next.total
+ previous=JSON.stringify(next)
+ })
  }catch{if(mark.isConnected&&dlg.open){dlg.close();pop(title,t('โหลดลานเทศกาลไม่ได้','Plaza unavailable','广场暂不可用'),btn('↻','plaza116()')+btn(t('แผนที่','Map','地图'),'map112()'))}}
  finally{busy103=false}
 }
@@ -510,10 +512,14 @@ function float117(total){
 async function visitors117(){
  const node=document.getElementById('visitors117')
  if(!node)return
+ if(!node.dataset?.polling&&node.dataset){node.dataset.polling='1';poll118(node,visitors117)}
+ if(document.hidden)return
  try{
  const a=await visit114('visitors')
  if(!node.isConnected||!dlg.open)return
- node.innerHTML=a.guests.map(g=>'<button aria-label="'+tr48('พบผู้เล่น','Meet player','见玩家')+' '+g.code+'" onclick="plaza116(0,\''+g.code+'\')">'+icon113(g.face)+'</button>').join('')
+ const alert=document.getElementById('alert118')
+ if(alert)alert.innerHTML=a.pending?btn('👋 '+tr48('รอทักทายกลับ','Awaiting reply','待回复')+' · '+a.pending,'plaza116()'):''
+ node.innerHTML=a.guests.map(g=>'<button aria-label="'+tr48('พบผู้เล่น','Meet player','见玩家')+' '+g.code+'" onclick="plaza116(0,\''+g.code+'\')">'+portrait118(g)+'</button>').join('')
  Array.from(node.children).forEach((el,i)=>setTimeout(()=>el.remove(),a.guests[i].ttl))
  }catch{ /* Keep travel available during connection loss. */ }
 }
@@ -525,4 +531,35 @@ function duet117(a){
  return '<div class="pal117"><b>'+p.code+'</b> '+(received?' ← '+received:'')+'<div>'+(sent?'→ '+sent+(received?' ✓':''):icons.map((icon,i)=>btn(icon,"plaza116(3,'"+p.code+"',"+i+")")).join(''))+'</div></div>'
  }).join('')
  return '<details class="duet117" '+((a.pals||[]).some(p=>p.received&&!p.outgoing)?'open':'')+'><summary>'+t('ทักทายสหาย','Greet friends','好友问候')+' · '+(a.duet?'✓ ✦ 1':'0/1')+'</summary><small>'+t('เลือกอีโมจิส่งหาสหาย เมื่อทักทายกันครบทั้งคู่ รับตราคนละ 1 ดวงต่อวัน รีเซ็ต 00:00 UTC','Exchange greetings with a friend for one seal each per day. Resets 00:00 UTC.','与好友互相问候，每人每天获得一枚印记。UTC零点重置。')+'</small>'+(rows||t('เพิ่มสหายก่อนเริ่มภารกิจ','Add a friend to begin','请先添加好友'))+'</details>'
+}
+
+function content118(a){
+ const t=tr48
+ const guests=a.guests.map(g=>{
+ const friend=g.sent&&g.incoming
+ const label=friend?t('เยี่ยม · ส่งของขวัญ','Visit · Gift','拜访 · 送礼'):g.sent?t('รอตอบรับ','Pending','待确认'):g.incoming?t('รับเป็นสหาย','Accept','接受'):t('เพิ่มสหาย','Add friend','添加好友')
+ return '<div class="guest116">'+portrait118(g)+'<b>'+g.code+'</b>'+btn(label,"court104("+(friend?3:2)+",'"+g.code+"')",!!g.sent&&!friend)+'</div>'
+ }).join('')
+ return quest118(a)+duet117(a)+'<section class="lantern116"><b>🏮 '+t('โคมรวมประจำสัปดาห์','Weekly community lanterns','本周共同点灯')+' · '+a.total+'</b><progress max="100" value="'+Math.min(a.total,100)+'"></progress>'+
+ (a.total>=100?t('✧ จุดโคมครบ 100 ดวงแล้ว','✧ 100 lanterns lit!','✧ 已点亮一百盏灯'):t('เป้าหมาย 100 ดวง','Goal · 100','目标 100'))+
+ (a.total>=100?btn(t('รับตราโคมทอง','Claim badge','领取金灯徽章'),'court104(1)'):'')+'<small>'+t('จุดโคมแล้วจะแสดงรหัส Guest และคะแนน · วันละ 3 ดวง','Lighting shows guest ID and score · 3 daily','点灯公开访客编号与分数 · 每日三盏')+'</small>'+btn(t('ร่วมจุดโคม','Light a lantern','点灯')+' · '+a.used+'/3','lights103(true)',a.used>=3)+'</section>'+
+ (guests||'<p>'+t('ยังไม่มีผู้แสดงตัว ชวนสหายมาพบกันที่นี่','No visitors yet. Invite a friend.','暂无访客，邀请好友来吧')+'</p>')+
+ '<small>'+t('แสดงรูปและรหัสเพื่อนแก่ทุกคน 5 นาที · เยี่ยมและส่งของได้เมื่อตอบรับกันแล้ว','Show portrait and code publicly for 5 minutes. Only friends can visit and send gifts.','公开头像和好友码五分钟，互为好友后可拜访送礼')+'</small>'+
+ '<section class="pair106">'+(a.visible?btn(t('ซ่อนตัวทันที','Hide now','立即隐藏'),'plaza116(2)'):btn(t('แสดงตัว 5 นาที','Show for 5 min','现身五分钟'),'plaza116(1)'))+btn(t('↻ อัปเดต','↻ Refresh','↻ 刷新'),'plaza116()')+'</section>'+btn(t('กลับแผนที่','Map','地图'),'map112()')
+}
+function poll118(root,refresh){
+ if(!root||typeof setTimeout==='undefined')return
+ async function tick(){
+ if(!root.isConnected||!dlg.open)return
+ try{if(!document.hidden&&!busy103)await refresh()}catch{/* retry after a transient connection loss */}
+ if(root.isConnected&&dlg.open)setTimeout(tick,20000)
+ }
+ setTimeout(tick,20000)
+}
+function portrait118(g){
+ return g.jewel?'<span class="jewel118">'+icon113(g.face)+'<b>✿</b></span>':icon113(g.face)
+}
+function quest118(a){
+ const t=tr48,n=(a.pals||[]).filter(p=>p.received&&!p.outgoing).length
+ return '<section class="quest118"><b>✿ '+t('เข็มกลัดดอกเหมย','Plum blossom brooch','梅花胸针')+' · '+Math.min(a.days||0,3)+'/3</b><progress max="3" value="'+Math.min(a.days||0,3)+'"></progress><small>'+t('ทักทายกัน 3 วันต่อสัปดาห์ · เริ่มใหม่วันจันทร์ UTC','Exchange greetings on 3 days · Monday UTC reset','每周互相问候三天 · 周一 UTC 重置')+'</small>'+(a.jewel?'<strong>✿ '+t('ติดรูปประจำตัวถาวรแล้ว','Permanently equipped','已永久佩戴')+'</strong>':'')+'<div role="status">'+(n?'👋 '+t('รอทักทายกลับ','Awaiting reply','待回复')+' · '+n:'')+'</div></section>'
 }

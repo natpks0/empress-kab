@@ -40,10 +40,15 @@ async function lights(db,sql,id,action,now){
 }
 async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  const me=await code108(id)
+ const jewel118="EXISTS(SELECT 1 FROM seasons s WHERE s.kind='duet' AND s.player=p.src GROUP BY CAST((s.period+3)/7 AS INTEGER) HAVING count(*)>=3) jewel"
  if(op==='visitors'){
  const now=Date.now()
- const [rows]=await db.batch([q("SELECT p.src code,coalesce(h.face,0) face,p.stamp-? ttl FROM palace_social p LEFT JOIN hosts h ON h.code=p.src WHERE p.kind='plaza' AND p.src<>? AND p.stamp>? ORDER BY p.stamp DESC LIMIT 3",now,me,now)])
- return reply(200,{guests:rows.results})
+ const [rows,alerts]=await db.batch([q("SELECT "+jewel118+",p.src code,coalesce(h.face,0) face,p.stamp-? ttl FROM palace_social p LEFT JOIN hosts h ON h.code=p.src WHERE p.kind='plaza' AND p.src<>? AND p.stamp>? ORDER BY p.stamp DESC LIMIT 3",now,me,now),
+ q(`SELECT count(*) n FROM palace_social w WHERE w.dst=? AND w.stamp=? AND w.kind IN ('wave0','wave1','wave2')
+ AND EXISTS(SELECT 1 FROM palace_social WHERE src=w.dst AND dst=w.src AND kind='friend')
+ AND EXISTS(SELECT 1 FROM palace_social WHERE src=w.src AND dst=w.dst AND kind='friend')
+ AND NOT EXISTS(SELECT 1 FROM palace_social WHERE src=w.dst AND dst=w.src AND stamp=w.stamp AND kind IN ('wave0','wave1','wave2'))`,me,day)])
+ return reply(200,{guests:rows.results,pending:alerts.results[0].n})
  }
  if(op==='greet'){
  if(typeof to!=='string'||!/^[0-9A-F]{12}$/.test(to)||to===me||![0,1,2].includes(choice))return reply(400)
@@ -61,7 +66,7 @@ async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  q("DELETE FROM palace_social WHERE kind='plaza' AND src=?",me),
  q("INSERT INTO palace_social VALUES(?,?,'plaza',?)",me,me,now+300000))
  }else if(choice===2)jobs.push(q("DELETE FROM palace_social WHERE kind='plaza' AND src=?",me))
- jobs.push(q(`SELECT p.src code,coalesce(h.face,0) face,
+ jobs.push(q(`SELECT ${jewel118},p.src code,coalesce(h.face,0) face,
  EXISTS(SELECT 1 FROM palace_social WHERE kind='friend' AND src=? AND dst=p.src) sent,
  EXISTS(SELECT 1 FROM palace_social WHERE kind='friend' AND dst=? AND src=p.src) incoming
  FROM palace_social p LEFT JOIN hosts h ON h.code=p.src
@@ -74,8 +79,9 @@ async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  AND EXISTS(SELECT 1 FROM palace_social WHERE src=f.dst AND dst=f.src AND kind='friend')
  ORDER BY received IS NOT NULL DESC,f.dst`,day,day,me),
  q("SELECT 1 FROM seasons WHERE player=? AND period=? AND kind='duet'",me,day))
- const [guests,stats,pals,award]=(await db.batch(jobs)).slice(-4)
- return reply(200,{guests:guests.results,pals:pals.results,duet:!!award.results.length,...stats.results[0]})
+ jobs.push(q("SELECT "+jewel118+",(SELECT count(*) FROM seasons WHERE player=p.src AND kind='duet' AND period BETWEEN ? AND ?) days FROM (SELECT ? src) p",week,week+6,me))
+ const [guests,stats,pals,award,progress]=(await db.batch(jobs)).slice(-5)
+ return reply(200,{guests:guests.results,pals:pals.results,...progress.results[0],duet:!!award.results.length,...stats.results[0]})
 
  }
  if(op==='travel'||op==='unlockBox'||op==='star'){
