@@ -98,7 +98,7 @@ async function court104(mode=0,to='',gift=0){
  const key=localStorage.getItem('ek.lights103')
  if(!key)throw Error()
  const id=hex102(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)))
- const op=['home','claim','add','visit','gift','remove','style','host','join','special','toast'][mode]
+ const op=['home','claim','add','visit','gift','remove','style','host','join','special','toast','wear120','trio120'][mode]
  const r=await fetch('/api/lights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,payload:{op,to,gift,...style}}),signal:AbortSignal.timeout(12000)})
  if(!r.ok)throw Error()
  const a=await r.json()
@@ -112,18 +112,19 @@ async function court104(mode=0,to='',gift=0){
  const icon=n=>n>=16?art111(n-16,"avatar105"):'<span class="avatar105" style="background-position:'+((n%4)*100/3)+'% '+(Math.floor(n/4)*100/3)+'%"></span>'
  const relics=[['flowers','🌺',t('แจกันคราม','Blue porcelain','青花瓶')],['jade','💎',t('กระต่ายหยก','Jade rabbit','玉兔')],['fan','🪭',t('กระจกสำริด','Bronze mirror','铜镜')]]
  const display=relics.map(([k,emoji,name],i)=>'<div class="piece108 '+(a.stats[k]?'owned108':'')+'"><i style="background-position:'+i*50+'% 0%"></i>'+name+'<small>'+(a.stats[k]?'✓':'0/1 '+emoji)+'</small></div>').join('')
- const header='<section class="fest103 room104 '+(a.stats.phoenix?'gold119 ':a.stats.pearls?'pearl119 ':'')+'style105-'+host.room+'">'+icon(host.face)+(title119(a.stats)?'<strong>✧ '+title119(a.stats)+' ✧</strong><br>':'')+'<b>'+a.guest+'</b><br>🌺 '+a.stats.flowers+'　💎 '+a.stats.jade+'　🪭 '+a.stats.fan+'　🏮 '+a.stats.badges+'</section><section class="shelf108">'+display+'</section><small>'+t('รับของขวัญแต่ละชนิดครั้งแรกเพื่อปลดล็อกของแต่งตำหนักถาวร','First gift of each kind unlocks permanent decor','首次收到每类礼物解锁永久装饰')+'</small>'
+ const outfit=a.outfit??((a.stats.phoenix?8:a.stats.pearls?4:0)+(a.jewel?3:0))
+ const header='<section class="fest103 room104 suite120 '+frame120(outfit)+'style105-'+host.room+'">'+portrait118({face:host.face,outfit})+(title119(a.stats)?'<strong>✧ '+title119(a.stats)+' ✧</strong><br>':'')+'<b>'+a.guest+'</b><br>🌺 '+a.stats.flowers+'　💎 '+a.stats.jade+'　🪭 '+a.stats.fan+'　🏮 '+a.stats.badges+'</section><section class="shelf108">'+display+'</section><small>'+t('รับของขวัญแต่ละชนิดครั้งแรกเพื่อปลดล็อกของแต่งตำหนักถาวร','First gift of each kind unlocks permanent decor','首次收到每类礼物解锁永久装饰')+'</small>'
  const edit='<details class="edit105"><summary>'+t('รูปตัวละครและตำหนัก','Portrait & room','头像与宫殿')+'</summary><section class="faces105">'+Array.from({length:20},(_,n)=>'<label><input type="radio" name="face105" value="'+n+'" '+(n===host.face?'checked':'')+'>'+icon(n)+'</label>').join('')+'</section><select id="room105">'+[t('ตำหนักทอง','Golden Hall','金殿'),t('สวนบุปผา','Flower Garden','花园'),t('ศาลาจันทร์','Moon Pavilion','月亭')].map((v,n)=>'<option value="'+n+'" '+(n===host.room?'selected':'')+'>'+v+'</option>').join('')+'</select>'+btn(t('บันทึก','Save','保存'),'court104(6)')+'</details>'
  const joined=a.seats.some(x=>x.mine)
- const party=(!visit||host.hosting)?'<section class="party105"><b>'+t('งานเลี้ยง','Banquet','宴会')+' · '+a.seats.length+'/6</b><div>'+a.seats.map(x=>icon(x.face)).join('')+'</div>'+
+ const party=(!visit||host.hosting)?'<section id="party120" class="party105"><b>'+t('งานเลี้ยง','Banquet','宴会')+' · '+a.seats.length+'/6</b><div>'+a.seats.map(x=>icon(x.face)).join('')+'</div>'+
  (host.hosting?(joined?t('ร่วมงานแล้ว','Attending','已参加'):action(t('ร่วมงาน','Join','参加'),8,to,a.seats.length>=6)):btn(t('เปิดโต๊ะให้เพื่อน','Host for friends','邀请好友'),'court104(7)'))+(joined?toast119(a):'')+'<small>'+t('ปิดโต๊ะ 00:00 UTC','Ends at 00:00 UTC','UTC 零点结束')+'</small></section>':''
  const gifts=a.sent.includes(to)?t('ส่งวันนี้แล้ว','Sent today','今日已送'):[t('🌺 โบตั๋น','🌺 Peony','🌺 牡丹'),t('💎 หยก','💎 Jade','💎 玉'),t('🪭 พัด','🪭 Fan','🪭 扇')].map((v,i)=>btn(v,"court104(4,'"+to+"',"+i+")")).join('')
  const note=mode===0||mode===3?'':a.changed?t('สำเร็จ','Done','成功'):t('ไม่มีการเปลี่ยนแปลง ตรวจรหัสหรือสิทธิ์อีกครั้ง','No change. Check code or eligibility.','未更改，请检查编号或资格')
  const list=(label,items,render)=>items.length?'<section class="desk101"><b>'+label+'</b>'+items.map(x=>'<div>'+x+render(x)+'</div>').join('')+'</section>':''
  dlg.close()
- pop(visit?t('เยี่ยมตำหนัก','Visit','拜访'):title,note,(mode===1&&a.changed?prize108("🏮"):"")+header+party+(visit?
+ pop(visit?t('เยี่ยมตำหนัก','Visit','拜访'):title,note,(mode===1&&a.changed?prize108("🏮"):"")+header+(visit?'':imperial120(a,outfit,host.face))+party+(visit?
  btn('♥ '+t('ชื่นชมตำหนัก','Like residence','点赞宫殿'),"hub109('like','"+to+"',1)")+gifts+bond119(a)+btn(home,'court104()'):edit+
- '<small>'+t('รหัสเพื่อนของคุณอยู่บนภาพ แชร์ให้เพื่อนเพิ่มได้ · ยอดบนภาพคือของขวัญที่เคยได้รับ · เพื่อนเห็นสถานะล่าสุด · ส่งของขวัญวันละ 1 ชิ้นต่อเพื่อน UTC','Share the code above. Friends see recent activity. One gift per friend per UTC day.','分享上方好友码，好友可见活跃状态，每人每天一份礼物 UTC')+'</small><input id="friend104" maxlength="12" placeholder="'+t('รหัสเพื่อน 12 ตัว','12-character friend code','12位好友码')+'">'+btn(t('เพิ่มเพื่อน','Add friend','添加好友'),'court104(2)')+
+ '<small>'+t('รหัสเพื่อนของคุณอยู่บนภาพ แชร์ให้เพื่อนเพิ่มได้ · ยอดบนภาพคือของขวัญที่เคยได้รับ · เพื่อนเห็นสถานะล่าสุด · ส่งของขวัญวันละ 1 ชิ้นต่อเพื่อน UTC','Share the code above. Friends see recent activity. One gift per friend per UTC day.','分享上方好友码，好友可见活跃状态，每人每天一份礼物 UTC')+'</small><span id="friends120"></span><input id="friend104" maxlength="12" placeholder="'+t('รหัสเพื่อน 12 ตัว','12-character friend code','12位好友码')+'">'+btn(t('เพิ่มเพื่อน','Add friend','添加好友'),'court104(2)')+
  list(t('คำขอ','Requests','请求'),a.requests,x=>action(t('ยอมรับ','Accept','接受'),2,x)+remove(x))+
  list(title,a.friends,x=>icon(profile(x).face)+(profile(x).recent?t('🟢 ใช้งานใน 5 นาที','🟢 Active within 5 min','🟢 5分钟内活跃'):'')+(profile(x).hosting?' 🥂':'')+action(t('เยี่ยมชม','Visit','拜访'),3,x)+remove(x))+
  list(t('รอตอบรับ','Pending','等待'),a.pending,remove)+btn('↻ '+home,'court104()'))+btn('🏮 '+t('ลานเทศกาล','Festival plaza','灯会广场'),'plaza116()')+btn(t('กลับวังออนไลน์','Back','返回'),'lights103()'))
@@ -558,11 +559,13 @@ function poll118(root,refresh){
  setTimeout(tick,20000)
 }
 function portrait118(g){
- return g.jewel?'<span class="jewel118">'+icon113(g.face)+'<b>✿</b></span>':icon113(g.face)
+ const outfit=g.outfit??(g.jewel?3:0),pin=['','◉','⚜','✿'][outfit%4]
+ return '<span class="jewel118 '+frame120(outfit)+'">'+icon113(g.face)+(pin?'<b>'+pin+'</b>':'')+'</span>'
+
 }
 function quest118(a){
  const t=tr48,n=(a.pals||[]).filter(p=>p.received&&!p.outgoing).length
- return '<section class="quest118"><b>✿ '+t('เข็มกลัดดอกเหมย','Plum blossom brooch','梅花胸针')+' · '+Math.min(a.days||0,3)+'/3</b><progress max="3" value="'+Math.min(a.days||0,3)+'"></progress><small>'+t('ทักทายกัน 3 วันต่อสัปดาห์ · เริ่มใหม่วันจันทร์ UTC','Exchange greetings on 3 days · Monday UTC reset','每周互相问候三天 · 周一 UTC 重置')+'</small>'+(a.jewel?'<strong>✿ '+t('ติดรูปประจำตัวถาวรแล้ว','Permanently equipped','已永久佩戴')+'</strong>':'')+'<div role="status">'+(n?'👋 '+t('รอทักทายกลับ','Awaiting reply','待回复')+' · '+n:'')+'</div></section>'
+ return '<section class="quest118"><b>✿ '+t('เข็มกลัดดอกเหมย','Plum blossom brooch','梅花胸针')+' · '+Math.min(a.days||0,3)+'/3</b><progress max="3" value="'+Math.min(a.days||0,3)+'"></progress><small>'+t('ทักทายกัน 3 วันต่อสัปดาห์ · เริ่มใหม่วันจันทร์ UTC','Exchange greetings on 3 days · Monday UTC reset','每周互相问候三天 · 周一 UTC 重置')+'</small>'+(a.jewel?'<strong>✿ '+t('ปลดล็อกถาวรแล้ว','Permanently unlocked','已永久解锁')+'</strong>':'')+'<div role="status">'+(n?'👋 '+t('รอทักทายกลับ','Awaiting reply','待回复')+' · '+n:'')+'</div></section>'
 }
 
 function title119(s){
@@ -579,4 +582,27 @@ function bond119(a){
 function toast119(a){
  const t=tr48
  return '<div class="toast119">🥂 '+(a.cheers||0)+' / 6 '+(a.toasted?t('ยกจอกแล้ว','Toasted','已举杯'):btn(t('ยกจอก','Raise a cup','举杯'),"court104(10,'"+a.guest+"')"))+'<small>'+t('ยกจอกอย่างน้อย 2 คนในโต๊ะเดียวกันภายในวันนี้ รับคนละ 1 ตราต่อวัน','Two or more toasts at this table today earn each participant one seal per day','今日同桌两人举杯，每人每天可得一枚印记')+'</small>'+(a.earned?t('✓ ได้ตราวันนี้แล้ว','✓ Seal earned today','✓ 今日已得印记'):'')+'</div>'
+}
+
+function frame120(n){return ['plain120 ','pearl119 ','gold119 '][Math.floor(n/4)]}
+function preview120(face){
+ const n=4*Number(document.getElementById('frame120').value)+Number(document.getElementById('pin120').value)
+ document.getElementById('mirror120').innerHTML=portrait118({face,outfit:n})
+ return n
+}
+function imperial120(a,outfit,face){
+ const t=tr48,s=a.stats,d=a.tasks120||{}
+ const labels=[t('ไม่สวม','None','不佩戴'),t('ไข่มุก','Pearl','明珠'),t('ปิ่นหงส์','Phoenix','凤簪'),t('ดอกเหมย','Plum','梅花')]
+ const owned=[true,s.pearls,s.phoenix,a.jewel]
+ const select=(id,name,n,len)=>'<label>'+name+'<select id="'+id+'" onchange="preview120('+face+')">'+labels.slice(0,len).map((text,i)=>'<option value="'+i+'" '+(n===i?'selected ':'')+(owned[i]?'':'disabled')+'>'+(owned[i]?'':'🔒 ')+text+'</option>').join('')+'</select></label>'
+ const closet='<details class="edit105"><summary>✧ '+t('แต่งโปรไฟล์','Dress profile','装扮头像')+'</summary><div id="mirror120">'+portrait118({face,outfit})+'</div><div class="select120">'+select('frame120',t('กรอบ','Frame','头像框'),Math.floor(outfit/4),3)+select('pin120',t('เครื่องประดับ','Accessory','配饰'),outfit%4,4)+'</div><small>'+t('รับไข่มุกหรือปิ่นหงส์จากสหาย หรือทักทายกัน 3 วันในหนึ่งสัปดาห์เพื่อรับดอกเหมย','Receive a pearl or phoenix pin. Greet each other on 3 days in a week for the plum brooch.','好友赠礼可得明珠或凤簪，一周互相问候三天可得梅花。')+'</small>'+btn(t('สวมใส่','Equip','佩戴'),"court104(11,'',preview120("+face+"))")+'</details>'
+ const items=[['🌺',t('โบตั๋น','Peony','牡丹'),s.flowers],['💎',t('หยก','Jade','玉'),s.jade],['🪭',t('พัด','Fan','扇'),s.fan],['◉',labels[1],s.pearls],['⚜',labels[2],s.phoenix]]
+ const album='<details class="edit105"><summary>❖ '+t('สมุดของขวัญ','Gift album','礼物图鉴')+' · '+items.filter(x=>x[2]).length+'/5</summary><div class="album120">'+items.map(([icon,name,count])=>'<div class="'+(count?'collected120':'')+'"><div>'+icon+'</div>'+name+' × '+(count||0)+'</div>').join('')+'</div></details>'
+ const tasks=[[d.greeted,t('ทักทายกัน','Exchange greetings','互相问候'),'plaza116()'],[d.gifted,t('ส่งของขวัญ','Send a gift','送礼'),"jump120('friends120')"],[d.toastedToday,t('ยกจอกร่วมกัน','Toast together','同桌举杯'),"jump120('party120')"]]
+ const n=tasks.filter(x=>x[0]).length
+ return '<section class="life120">'+closet+album+'<details class="edit105" '+(n===3&&!d.claimed120?'open':'')+'><summary>♥ '+t('สามสัญญาสหาย','Three promises','好友三约')+' · '+n+'/3 '+(d.claimed120?'✓':'')+'</summary><small>'+t('ทำครบวันนี้รับ 1 ตรา · เริ่มใหม่ 00:00 UTC','One seal for all three · Reset at 00:00 UTC','完成三项可领一枚印记 · UTC零点重置')+'</small>'+tasks.map(([done,label,action])=>btn((done?'✓ ':'› ')+label,action,!!done)).join('')+btn(d.claimed120?t('รับแล้ว','Claimed','已领取'):t('รับตรา +1','Claim +1','领取 +1'),'court104(12)',n<3||!!d.claimed120)+'</details></section>'
+}
+function jump120(id){
+ const node=document.getElementById(id)
+ if(node)node.scrollIntoView({block:'center'})
 }
