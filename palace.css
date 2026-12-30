@@ -878,3 +878,12 @@ dialog:has(.menu108,.hub109,.shelf108,.banner107){width:min(94vw,560px);max-widt
 @media(max-width:360px){.menu108 button:before{display:none}.guest109 .avatar105{width:24px}.guest109 button{font-size:12px}}
 @media(min-width:700px){.hall108,.hub109{padding-top:155px}.menu108 .pair106 button{min-height:54px}}
 @media(max-height:480px){.hall108,.hub109{padding-top:32px}}
+.modes110{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,45%),1fr));gap:8px;margin:5px 0}
+main.titleMode .modes110 button{background:linear-gradient(#ae3040,#5b0b24);border:2px solid #efbe71;box-shadow:inset 0 0 14px #fa864575,0 3px 7px #18041480;color:#fff3c9;border-radius:14px;font-size:clamp(15px,4.5vw,21px);min-height:68px;margin:0;padding:7px 3px;line-height:1.4}
+main.titleMode .modes110 button+button{background:linear-gradient(#693b6d,#371439)}
+main.titleMode .modes110 button small{display:block;font-size:13px;color:#ffe4c2}
+.season110{position:relative;margin:10px auto;max-width:300px;border:3px double #efbd7a;border-radius:18px;overflow:hidden}
+.season110 strong{position:absolute;inset:auto 0 0;text-align:center;background:linear-gradient(transparent,#380816);color:#fff1c6;font-size:22px;padding:28px 4px 10px}
+.stamps110{text-align:center;color:#ffe298;background:#6d1830;font-size:25px;border-radius:24px}
+.bloom110:after{content:'❀ ✧ ❀';position:absolute;inset:0;box-shadow:inset 0 0 22px 5px #ff9cba;border:4px double #ffdf8c;border-radius:16px;color:#ffe990;font-size:26px;text-align:center;text-shadow:0 2px 6px #62102a}
+@media(prefers-reduced-motion:no-preference){.moving .season110 .look106{animation:drift110 8s ease-in-out infinite alternate}@keyframes drift110{to{transform:scale(1.06)}}}

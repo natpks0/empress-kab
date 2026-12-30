@@ -42,7 +42,7 @@ async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  const me=await code108(id)
  if(["hub","publish","hide","find","like","daily"].includes(op))return hub109(db,q,id,me,day,week,op,to)
  if(['shop','sell','buy','cancel','mail','bonus'].includes(op))return shop107(db,q,me,day,week,op,choice,to)
- if(['season','enter','vote','clan','march'].includes(op))return season106(db,q,me,day,week,op,choice)
+ if(['season','enter','vote','clan','march','stamp'].includes(op))return season106(db,q,me,day,week,op,choice)
  const jobs=[q("INSERT OR IGNORE INTO palace_social VALUES(?,?,'home',0)",me,me)]
  const seen=Date.now()
  if(op==='style'&&(!Number.isInteger(face)||face<0||face>15||!Number.isInteger(room)||room<0||room>2))return reply(400)
@@ -73,8 +73,10 @@ async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
 }
 async function season106(db,q,me,day,week,op,v){
  const jobs=[]
+ const theme=Math.floor(week/7)%4
+ if(op==='stamp')jobs.push(q("INSERT OR IGNORE INTO seasons VALUES(?,'stamp',?,?)",day,me,String(theme)))
  if(op==='clan'||op==='enter'){
- if(!Number.isInteger(v)||v<0||v>=(op==='clan'?2:24))return reply(400)
+ if(!Number.isInteger(v)||v<0||v>=(op==='clan'?2:30))return reply(400)
  jobs.push(q('INSERT OR IGNORE INTO seasons VALUES(?,?,?,?)',week,op,me,String(v)))
  }
  if(op==='vote'){
@@ -90,9 +92,12 @@ async function season106(db,q,me,day,week,op,v){
  q("SELECT player,choice FROM seasons WHERE kind='enter' AND period=? AND player<>? ORDER BY random() LIMIT 4",week,me),
  q("SELECT choice,count(*) points FROM seasons WHERE kind='march' AND period>=? GROUP BY choice",week),
  q("SELECT choice,count(*) members FROM seasons WHERE kind='clan' AND period=? GROUP BY choice",week))
+ jobs.unshift(q("SELECT period FROM seasons WHERE player=? AND kind='stamp' AND period>=?",me,week))
  const rows=await db.batch(jobs)
+ const stamped=op==='stamp'&&!!rows[1].meta.changes
+ const stamps=rows[0].results.length+Number(stamped)
  const [mine,top,ballot,war,teams]=rows.slice(-5).map(r=>r.results)
- return reply(200,{me,mine:Object.fromEntries(mine.map(x=>[x.kind,x.choice])),top,ballot,war,teams,changed:jobs.length>5&&!!rows[0].meta.changes})
+ return reply(200,{me,theme,stamps,today:stamped||rows[0].results.some(x=>x.period===day),mine:Object.fromEntries(mine.map(x=>[x.kind,x.choice])),top,ballot,war,teams,changed:jobs.length>6&&!!rows[1].meta.changes})
 }
 async function shop107(db,q,me,day,week,op,v,to){
  const jobs=[],items=['flower','jade','fan']

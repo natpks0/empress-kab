@@ -70,7 +70,7 @@ async function lights103(send=false){
  dlg.close()
  const unread=Math.max(0,a.received-Number(localStorage.getItem('ek.seen108.'+a.code)||0))
  pop(title,'<span class="hall108"><b>✧ '+a.code+'</b><small>'+t('ผู้ร่วมเทศกาล','Festival guests','灯会参与者')+' · '+a.players+'</small></span>',
- '<section class="menu108">'+
+ '<section class="menu108">'+btn('❀ '+t('เทศกาลสี่ฤดู','Four Seasons','四季庆典'),'seasonUI106(2)')+
  '<section class="pair106">'+btn('✦ '+t('ภารกิจวันนี้','Daily tasks','每日任务'),'hub109()')+btn('♜ '+t('ค้นหาและอันดับ','Discover & rank','发现与排行'),"hub109('hub','',1)")+'</section>'+
  '<section class="pair106">'+btn('❖ '+t('ตลาดกลาง','Market','市场'),'shopUI107(0)')+btn((unread?'🔴 '+unread+' · ':'✉ ')+t('กล่องจดหมาย','Inbox','信箱'),'shopUI107(1)')+'</section>'+
  '<section class="pair106">'+btn('♥ '+t('ประกวดชุด','Fashion','华服'),'seasonUI106(0)')+btn('⚔ '+t('ศึกตระกูล','Clan war','家族战'),'seasonUI106(1)')+'</section>'+
@@ -130,15 +130,16 @@ async function court104(mode=0,to='',gift=0){
 }
 let outfit106=0
 function portrait106(n){
+ if(n>=24)return '<div class="look106" style="'+(n<28?silkSeason(n-24):galaStyle(n-28))+'"></div>'
  return '<div class="look106" style="'+lookStyle({face:Math.floor(n/6)&1,hair:Math.floor(n/12)},{r:n%3,h:Math.floor(n/3)%2})+'"></div>'
 }
-function cycle106(){
- outfit106=(outfit106+1)%24
- document.getElementById('preview106').innerHTML=portrait106(outfit106)
+function cycle106(step=1){
+ outfit106=(outfit106+step+30)%30
+ document.getElementById('preview106').innerHTML=portrait106(outfit106)+'<small>'+(outfit106+1)+' / 30</small>'
 }
 async function seasonUI106(war,op='season',choice){
  if(busy103)return
- const t=tr48,title=war?t('ศึกตระกูล','Clan war','家族战'):t('ประกวดชุด','Fashion contest','华服大赛')
+ const t=tr48,title=war===2?t('เทศกาลสี่ฤดู','Four Seasons','四季庆典'):war?t('ศึกตระกูล','Clan war','家族战'):t('ประกวดชุด','Fashion contest','华服大赛')
  busy103=true
  dlg.close();pop(title,'<span id="loading106">✧ … ✧</span>')
  const mark=document.getElementById('loading106')
@@ -152,7 +153,15 @@ async function seasonUI106(war,op='season',choice){
  if(!dlg.open||!mark.isConnected)return
  const send=(label,act,v,off=false)=>btn(label,"seasonUI106("+war+",'"+act+"',"+(typeof v==='number'?v:"'"+v+"'")+")",off)
  let h='<small>'+a.me+' · '+t('เริ่มรอบใหม่วันจันทร์ 00:00 UTC','Resets Monday 00:00 UTC','周一 UTC 零点重置')+'</small>'
- if(war){
+ if(war===2){
+ const names=[t('บุปผาแรกแย้ม','Spring blossoms','春花'),t('บัวกลางนที','Summer lotus','夏荷'),t('จันทร์กลางสารท','Autumn moon','秋月'),t('หิมะแรก','First snow','初雪')]
+ h+='<section class="season110">'+portrait106(24+a.theme)+'<strong>'+names[a.theme]+'</strong></section>'+
+ '<div class="stamps110">'+[1,2,3].map(i=>a.stamps>=i?'❀':'◇').join('　')+'</div>'+
+ '<small>'+t('เก็บตรา 3 วันในสัปดาห์นี้เพื่อปลดล็อกกรอบดอกไม้ในหน้าเทศกาล · เปลี่ยนธีมทุกวันจันทร์','Collect stamps on 3 days for a festival frame this week. Theme changes Mondays.','本周签到三天解锁花框，周一更换主题')+'</small>'+
+ send(a.today?t('รับตราวันนี้แล้ว','Collected today','今日已领'):t('ประทับตราวันนี้','Collect stamp','今日签到'),'stamp',0,a.today)+
+ btn(t('ลองชุดประจำฤดู','Try this look','试穿'),"outfit106="+(24+a.theme)+";seasonUI106(0)")
+ if(a.stamps>=3)h=h.replace('class="season110"','class="season110 bloom110"')
+ }else if(war){
  const names=[t('หงส์เพลิง','Phoenix','火凤'),t('มังกรคราม','Dragon','青龙')]
  const count=k=>a.war.find(x=>x.choice===k)?.points||0
  h+='<div class="pair106">'+names.map((n,i)=>'<div class="flag106">'+n+'<br>♟ '+(a.teams.find(x=>x.choice==i)?.members||0)+' · ⚔ '+[0,1,2].reduce((s,j)=>s+count(String(i)+j),0)+(m.clan==null?send(t('เข้าร่วม','Join','加入'),'clan',i):m.clan==i?' ✓':'')+'</div>').join('')+'</div>'
@@ -164,11 +173,12 @@ async function seasonUI106(war,op='season',choice){
  h+='</section>'
  }else{
  const entered=m.enter!=null
- h+='<section class="pair106"><div id="preview106">'+portrait106(entered?+m.enter:outfit106)+'</div><div>'+(entered?t('ส่งชุดแล้ว','Entered','已参赛'):btn(t('เปลี่ยนชุด','Next look','换装'),'cycle106()')+btn(t('ส่งชุดประจำสัปดาห์','Enter for week','本周参赛'),"seasonUI106(0,'enter',outfit106)"))+'</div></section>'
+ h+='<section class="pair106"><div id="preview106">'+portrait106(entered?+m.enter:outfit106)+'<small>'+((entered?+m.enter:outfit106)+1)+' / 30</small></div><div>'+(entered?t('ส่งชุดแล้ว','Entered','已参赛'):btn(t('‹ ก่อนหน้า','‹ Previous','上一套'),'cycle106(-1)')+btn(t('เปลี่ยนชุด','Next look','换装'),'cycle106()')+btn(t('ชุดพิเศษ','Special looks','特别款'),'outfit106=23;cycle106()')+btn(t('ส่งชุดประจำสัปดาห์','Enter for week','本周参赛'),"seasonUI106(0,'enter',outfit106)"))+'</div></section>'
  h+='<small>'+t('ส่งได้ 1 ชุดต่อสัปดาห์ · โหวตให้คนอื่นวันละครั้ง UTC','One weekly entry · Vote for others once per UTC day','每周一套 · 每天投他人一次 UTC')+'</small>'
  h+=m.vote?'♥ '+m.vote:a.ballot.length?'<section class="pair106">'+a.ballot.map(x=>'<div>'+portrait106(+x.choice)+send('♥ '+x.player,'vote',x.player)+'</div>').join('')+'</section>':t('รอผู้เล่นอื่นส่งชุด','Waiting for other entries','等待其他玩家')
  h+=a.top.map((x,i)=>'<div class="row103">'+(i+1)+'　'+x.player+'<b>♥ '+x.points+'</b></div>').join('')
  }
+ if(a.changed)signalFX('jade',op==='stamp'?'rose':'ink')
  dlg.close();pop(title,op==='season'?'':a.changed?t('บันทึกแล้ว','Saved','已保存'):t('ตรวจสิทธิ์รอบนี้','Check eligibility','请检查资格'),h+btn('↻ '+title,'seasonUI106('+war+')')+btn('🏮 '+t('กลับ','Back','返回'),'lights103()'))
  }catch{if(mark.isConnected&&dlg.open){dlg.close();pop(title,t('เชื่อมต่อไม่ได้','Connection error','连接失败'),btn('↻','lights103()'))}}
  finally{busy103=false}
