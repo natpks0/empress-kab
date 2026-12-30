@@ -77,20 +77,21 @@ async function lights103(send=false){
  }catch{if(dlg.open&&mark.isConnected){dlg.close();pop(title,t('เชื่อมต่อไม่ได้ ลองตรวจยอดอีกครั้ง','Unable to connect. Check totals again.','连接失败，请刷新'),btn('↻','lights103()'))}}
  finally{busy103=false}
 }
-async function court104(mode=0,to=''){
+async function court104(mode=0,to='',gift=0){
  if(busy103)return
  const t=tr48,title=t('สหายในวัง','Palace friends','宫中好友')
  if(mode===2&&!to)to=document.querySelector('#friend104').value.trim().toUpperCase()
  if(mode===2&&!/^[A-F0-9]{12}$/.test(to)){document.querySelector('#friend104').focus();return}
+ const style=mode===6?{face:+document.querySelector('input[name=face105]:checked').value,room:+document.getElementById('room105').value}:{}
  busy103=true
- dlg.close();pop(title,'<span id="busy104">✧ … ✧</span>')
+ dlg.close();pop(title,'<span id="busy104" >✧ … ✧</span>')
  const mark=document.getElementById('busy104')
  try{
  const key=localStorage.getItem('ek.lights103')
  if(!key)throw Error()
  const id=hex102(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)))
- const op=['home','claim','add','visit','gift','remove'][mode]
- const r=await fetch('/api/lights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,payload:{op,to}}),signal:AbortSignal.timeout(12000)})
+ const op=['home','claim','add','visit','gift','remove','style','host','join'][mode]
+ const r=await fetch('/api/lights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,payload:{op,to,gift,...style}}),signal:AbortSignal.timeout(12000)})
  if(!r.ok)throw Error()
  const a=await r.json()
  if(!mark.isConnected||!dlg.open)return
@@ -98,15 +99,23 @@ async function court104(mode=0,to=''){
  const visit=a.guest!==a.me
  const home=t('ตำหนักของฉัน','My residence','我的宫殿')
  const remove=x=>action(t('ยกเลิก','Remove','移除'),5,x)
- const header='<section class="fest103 room104 '+(visit?'away104':'')+'"><b>'+a.guest+'</b><br>🌺 '+a.stats.flowers+'　🏮 '+a.stats.badges+'</section>'
+ const profile=x=>a.profiles.find(p=>p.code===x)||{face:0,room:0}
+ const host=profile(a.guest)
+ const icon=n=>'<span class="avatar105" style="background-position:'+((n%4)*100/3)+'% '+(Math.floor(n/4)*100/3)+'%"></span>'
+ const header='<section class="fest103 room104 style105-'+host.room+'">'+icon(host.face)+'<b>'+a.guest+'</b><br>🌺 '+a.stats.flowers+'　💎 '+a.stats.jade+'　🪭 '+a.stats.fan+'　🏮 '+a.stats.badges+'</section>'
+ const edit='<details class="edit105"><summary>'+t('รูปตัวละครและตำหนัก','Portrait & room','头像与宫殿')+'</summary><section class="faces105">'+Array.from({length:16},(_,n)=>'<label><input type="radio" name="face105" value="'+n+'" '+(n===host.face?'checked':'')+'>'+icon(n)+'</label>').join('')+'</section><select id="room105">'+[t('ตำหนักทอง','Golden Hall','金殿'),t('สวนบุปผา','Flower Garden','花园'),t('ศาลาจันทร์','Moon Pavilion','月亭')].map((v,n)=>'<option value="'+n+'" '+(n===host.room?'selected':'')+'>'+v+'</option>').join('')+'</select>'+btn(t('บันทึก','Save','保存'),'court104(6)')+'</details>'
+ const joined=a.seats.some(x=>x.mine)
+ const party=(!visit||host.hosting)?'<section class="party105"><b>'+t('งานเลี้ยง','Banquet','宴会')+' · '+a.seats.length+'/6</b><div>'+a.seats.map(x=>icon(x.face)).join('')+'</div>'+
+ (host.hosting?(joined?t('ร่วมงานแล้ว','Attending','已参加'):action(t('ร่วมงาน','Join','参加'),8,to,a.seats.length>=6)):btn(t('เปิดโต๊ะให้เพื่อน','Host for friends','邀请好友'),'court104(7)'))+'<small>'+t('ปิดโต๊ะ 00:00 UTC','Ends at 00:00 UTC','UTC 零点结束')+'</small></section>':''
+ const gifts=a.sent.includes(to)?t('ส่งวันนี้แล้ว','Sent today','今日已送'):[t('🌺 โบตั๋น','🌺 Peony','🌺 牡丹'),t('💎 หยก','💎 Jade','💎 玉'),t('🪭 พัด','🪭 Fan','🪭 扇')].map((v,i)=>btn(v,"court104(4,'"+to+"',"+i+")")).join('')
  const note=mode===0||mode===3?'':a.changed?t('สำเร็จ','Done','成功'):t('ไม่มีการเปลี่ยนแปลง ตรวจรหัสหรือสิทธิ์อีกครั้ง','No change. Check code or eligibility.','未更改，请检查编号或资格')
  const list=(label,items,render)=>items.length?'<section class="desk101"><b>'+label+'</b>'+items.map(x=>'<div>'+x+render(x)+'</div>').join('')+'</section>':''
  dlg.close()
- pop(visit?t('เยี่ยมตำหนัก','Visit','拜访'):title,note,header+(visit?
- action(a.sent.includes(to)?t('ส่งวันนี้แล้ว','Sent today','今日已送'):t('ส่งดอกโบตั๋น','Send peony','送牡丹'),4,to,a.sent.includes(to))+btn(home,'court104()'):
- '<small>'+t('รหัสเพื่อนของคุณอยู่บนภาพ แชร์ให้เพื่อนเพิ่มได้ · ดอกไม้เข้าตำหนักอัตโนมัติ วันละ 1 ดอกต่อเพื่อน UTC','Share the code above. Flowers arrive automatically, one per friend per UTC day.','分享上方好友码，每位好友每天可自动接收一朵花 UTC')+'</small><input id="friend104" maxlength="12" placeholder="'+t('รหัสเพื่อน 12 ตัว','12-character friend code','12位好友码')+'">'+btn(t('เพิ่มเพื่อน','Add friend','添加好友'),'court104(2)')+
+ pop(visit?t('เยี่ยมตำหนัก','Visit','拜访'):title,note,header+party+(visit?
+ gifts+btn(home,'court104()'):edit+
+ '<small>'+t('รหัสเพื่อนของคุณอยู่บนภาพ แชร์ให้เพื่อนเพิ่มได้ · เพื่อนเห็นสถานะล่าสุด · ส่งของขวัญวันละ 1 ชิ้นต่อเพื่อน UTC','Share the code above. Friends see recent activity. One gift per friend per UTC day.','分享上方好友码，好友可见活跃状态，每人每天一份礼物 UTC')+'</small><input id="friend104" maxlength="12" placeholder="'+t('รหัสเพื่อน 12 ตัว','12-character friend code','12位好友码')+'">'+btn(t('เพิ่มเพื่อน','Add friend','添加好友'),'court104(2)')+
  list(t('คำขอ','Requests','请求'),a.requests,x=>action(t('ยอมรับ','Accept','接受'),2,x)+remove(x))+
- list(title,a.friends,x=>action(t('เยี่ยมชม','Visit','拜访'),3,x)+remove(x))+
+ list(title,a.friends,x=>icon(profile(x).face)+(profile(x).recent?t('🟢 ใช้งานใน 5 นาที','🟢 Active within 5 min','🟢 5分钟内活跃'):'')+(profile(x).hosting?' 🥂':'')+action(t('เยี่ยมชม','Visit','拜访'),3,x)+remove(x))+
  list(t('รอตอบรับ','Pending','等待'),a.pending,remove)+btn('↻ '+home,'court104()'))+btn('🏮 '+t('เทศกาล','Festival','灯会'),'lights103()'))
  }catch{if(mark.isConnected&&dlg.open){dlg.close();pop(title,t('ตรวจรหัสหรือการเชื่อมต่อ','Check code or connection','请检查编号或连接'),btn('↻','court104()'))}}
  finally{busy103=false}

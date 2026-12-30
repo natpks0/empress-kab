@@ -36,23 +36,33 @@ async function lights(db,sql,id,action,now){
  const [all,me,top]=results.slice(-3)
  return reply(200,{alias,...all.results[0],...me.results[0],top:top.results,added:action==='light'&&results[1].meta.changes===1})
 }
-async function social(db,q,id,{op,to=''},day,week){
+async function social(db,q,id,{op,to='',face,room,gift=0},day,week){
  const me=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id)))).slice(0,6).map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()
  const jobs=[q("INSERT OR IGNORE INTO palace_social VALUES(?,?,'home',0)",me,me)]
- if(['add','visit','gift','remove'].includes(op)&&(!/^[0-9A-F]{12}$/.test(to)||typeof to!=='string'||me===to))return reply(400)
+ const seen=Date.now()
+ if(op==='style'&&(!Number.isInteger(face)||face<0||face>15||!Number.isInteger(room)||room<0||room>2))return reply(400)
+ if(op==='gift'&&![0,1,2].includes(gift))return reply(400)
+ if(['add','visit','gift','remove','join'].includes(op)&&(!/^[0-9A-F]{12}$/.test(to)||typeof to!=='string'||me===to))return reply(400)
  const mutual="EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND kind='friend') AND EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND kind='friend')"
  if(op==='add')jobs.push(q("INSERT OR IGNORE INTO palace_social SELECT ?,?,'friend',0 WHERE EXISTS(SELECT 1 FROM palace_social WHERE src=? AND kind='home') AND (SELECT count(*) FROM palace_social WHERE src=? AND kind='friend')<30",me,to,to,me))
  if(op==='remove')jobs.push(q("DELETE FROM palace_social WHERE kind='friend' AND ((src=? AND dst=?) OR (src=? AND dst=?))",me,to,to,me))
- if(op==='gift')jobs.push(q("INSERT OR IGNORE INTO palace_social SELECT ?,?,'flower',? WHERE "+mutual,me,to,day,me,to,to,me))
+ if(op==='gift')jobs.push(q("INSERT OR IGNORE INTO palace_social SELECT ?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND stamp=? AND kind IN ('flower','jade','fan')) AND "+mutual,me,to,['flower','jade','fan'][gift],day,me,to,day,me,to,to,me))
+ if(op==='host')jobs.push(q("INSERT OR IGNORE INTO palace_social VALUES(?,?,'party',?)",me,me,day))
+ if(op==='join')jobs.push(q("INSERT OR IGNORE INTO palace_social SELECT ?,?,'party',? WHERE EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND kind='party' AND stamp=?) AND (SELECT count(*) FROM palace_social WHERE dst=? AND kind='party' AND stamp=?)<6 AND "+mutual,me,to,day,to,to,day,to,day,me,to,to,me))
  if(op==='claim')jobs.push(q("INSERT OR IGNORE INTO palace_social SELECT ?,?,'badge',? WHERE (SELECT sum(n) FROM lights WHERE day>=?)>=100 AND EXISTS(SELECT 1 FROM lights WHERE guest=? AND day>=?)",me,me,week,week,id,week))
+ const mutation=jobs.length===2
+ jobs.push(op==='style'?q("INSERT INTO hosts VALUES(?,?,?,?) ON CONFLICT(code) DO UPDATE SET seen=excluded.seen,face=excluded.face,room=excluded.room",me,face,room,seen):q("INSERT INTO hosts(code,seen) VALUES(?,?) ON CONFLICT(code) DO UPDATE SET seen=excluded.seen",me,seen))
  jobs.push(q("SELECT src,dst FROM palace_social WHERE kind='friend' AND (src=? OR dst=?) ORDER BY src=? DESC",me,me,me),
  q("SELECT count(*) flowers FROM palace_social WHERE dst=? AND kind='flower'",me),
  q("SELECT count(*) badges,max(stamp)=? claimed FROM palace_social WHERE src=? AND kind='badge'",week,me),
- q("SELECT dst FROM palace_social WHERE src=? AND kind='flower' AND stamp=?",me,day))
+ q("SELECT dst FROM palace_social WHERE src=? AND kind IN ('flower','jade','fan') AND stamp=?",me,day))
  const res=await db.batch(jobs)
  const [edges,flowers,badges,sent]=res.slice(-4)
  const friends=edges.results.filter(x=>x.src===me&&edges.results.some(y=>y.src===x.dst)).map(x=>x.dst)
  const guest=friends.includes(to)?to:me
- const [stats]=await db.batch([q("SELECT sum(kind='flower') flowers,sum(kind='badge') badges FROM palace_social WHERE dst=?",guest)])
- return reply(200,{me,guest,changed:jobs.length>5&&!!res[1].meta.changes,friends,requests:edges.results.filter(x=>x.dst===me&&!friends.includes(x.src)).map(x=>x.src),pending:edges.results.filter(x=>x.src===me&&!friends.includes(x.dst)).map(x=>x.dst),...flowers.results[0],...badges.results[0],sent:sent.results.map(x=>x.dst),stats:stats.results[0]})
+ const [stats,profiles,seats]=await db.batch([
+ q("SELECT sum(kind='flower') flowers,sum(kind='badge') badges,sum(kind='jade') jade,sum(kind='fan') fan FROM palace_social WHERE dst=?",guest),
+ q("SELECT code,face,room,seen>=? recent,EXISTS(SELECT 1 FROM palace_social WHERE src=code AND dst=code AND kind='party' AND stamp=?) hosting FROM hosts WHERE code=? OR code IN (SELECT dst FROM palace_social WHERE src=? AND kind='friend' INTERSECT SELECT src FROM palace_social WHERE dst=? AND kind='friend')",seen-300000,day,me,me,me),
+ q("SELECT coalesce(face,0) face,src=? mine FROM palace_social LEFT JOIN hosts ON code=src WHERE dst=? AND kind='party' AND stamp=? ORDER BY src=dst DESC,src",me,guest,day)])
+ return reply(200,{me,guest,profiles:profiles.results,seats:seats.results,changed:mutation&&!!res[1].meta.changes,friends,requests:edges.results.filter(x=>x.dst===me&&!friends.includes(x.src)).map(x=>x.src),pending:edges.results.filter(x=>x.src===me&&!friends.includes(x.dst)).map(x=>x.dst),...flowers.results[0],...badges.results[0],sent:sent.results.map(x=>x.dst),stats:stats.results[0]})
 }

@@ -825,3 +825,13 @@ main.titleMode .throne>.portal101{order:3}
 .room104{background-image:linear-gradient(transparent,#210412ef),url(estate.webp);font-size:1.1em;letter-spacing:.06em}
 .away104{background-image:linear-gradient(transparent,#210412ef),url(garden.webp)}
 #friend104{width:100%;padding:10px;border-radius:10px;background:#fff2db;color:#461423;border:1px solid #dbb272;text-align:center;font-size:16px}
+.avatar105{display:inline-block;vertical-align:middle;width:clamp(26px,8vw,42px);aspect-ratio:1;background:url(faces55.webp) 0 0/400% 400%;border:2px solid #ffd48a;border-radius:50%;margin:2px}
+.style105-1{background-image:linear-gradient(transparent,#210412fa),url(garden.webp)}
+.style105-2{background-image:linear-gradient(transparent,#210412fa),url(moon.webp)}
+.party105,.edit105{background:#461427;color:#ffe3ac;border:1px solid #c99459;border-radius:12px;text-align:center;padding:8px;margin:7px 0}
+.party105{background:linear-gradient(#18021571,#290613ed),url(gala.webp) center/cover;text-shadow:0 1px 3px black}
+.party105 small{display:block}
+.faces105{display:grid;grid-template-columns:repeat(4,1fr)}
+.faces105 input{position:absolute;opacity:0;width:1px}
+.faces105 input:checked+span,.faces105 input:focus-visible+span{outline:3px solid #ff7390;box-shadow:0 0 14px gold}
+#room105{background:#fff1d9;color:#56151c;font:inherit;padding:6px;border-radius:8px}
