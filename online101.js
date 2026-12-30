@@ -71,6 +71,7 @@ async function lights103(send=false){
  const unread=Math.max(0,a.received-Number(localStorage.getItem('ek.seen108.'+a.code)||0))
  pop(title,'<span class="hall108"><b>✧ '+a.code+'</b><small>'+t('ผู้ร่วมเทศกาล','Festival guests','灯会参与者')+' · '+a.players+'</small></span>',
  '<section class="menu108">'+
+ '<section class="pair106">'+btn('✦ '+t('ภารกิจวันนี้','Daily tasks','每日任务'),'hub109()')+btn('♜ '+t('ค้นหาและอันดับ','Discover & rank','发现与排行'),"hub109('hub','',1)")+'</section>'+
  '<section class="pair106">'+btn('❖ '+t('ตลาดกลาง','Market','市场'),'shopUI107(0)')+btn((unread?'🔴 '+unread+' · ':'✉ ')+t('กล่องจดหมาย','Inbox','信箱'),'shopUI107(1)')+'</section>'+
  '<section class="pair106">'+btn('♥ '+t('ประกวดชุด','Fashion','华服'),'seasonUI106(0)')+btn('⚔ '+t('ศึกตระกูล','Clan war','家族战'),'seasonUI106(1)')+'</section>'+
  btn('❀ '+t('เพื่อนและตำหนัก','Friends and residences','好友与宫殿'),'court104()')+'</section><h4 class="gold108">🏮 '+t('เทศกาลโคมไฟ','Lantern Festival','灯会')+'</h4>'+
@@ -119,7 +120,7 @@ async function court104(mode=0,to='',gift=0){
  const list=(label,items,render)=>items.length?'<section class="desk101"><b>'+label+'</b>'+items.map(x=>'<div>'+x+render(x)+'</div>').join('')+'</section>':''
  dlg.close()
  pop(visit?t('เยี่ยมตำหนัก','Visit','拜访'):title,note,(mode===1&&a.changed?prize108("🏮"):"")+header+party+(visit?
- gifts+btn(home,'court104()'):edit+
+ btn('♥ '+t('ชื่นชมตำหนัก','Like residence','点赞宫殿'),"hub109('like','"+to+"',1)")+gifts+btn(home,'court104()'):edit+
  '<small>'+t('รหัสเพื่อนของคุณอยู่บนภาพ แชร์ให้เพื่อนเพิ่มได้ · ยอดบนภาพคือของขวัญที่เคยได้รับ · เพื่อนเห็นสถานะล่าสุด · ส่งของขวัญวันละ 1 ชิ้นต่อเพื่อน UTC','Share the code above. Friends see recent activity. One gift per friend per UTC day.','分享上方好友码，好友可见活跃状态，每人每天一份礼物 UTC')+'</small><input id="friend104" maxlength="12" placeholder="'+t('รหัสเพื่อน 12 ตัว','12-character friend code','12位好友码')+'">'+btn(t('เพิ่มเพื่อน','Add friend','添加好友'),'court104(2)')+
  list(t('คำขอ','Requests','请求'),a.requests,x=>action(t('ยอมรับ','Accept','接受'),2,x)+remove(x))+
  list(title,a.friends,x=>icon(profile(x).face)+(profile(x).recent?t('🟢 ใช้งานใน 5 นาที','🟢 Active within 5 min','🟢 5分钟内活跃'):'')+(profile(x).hosting?' 🥂':'')+action(t('เยี่ยมชม','Visit','拜访'),3,x)+remove(x))+
@@ -211,3 +212,46 @@ async function shopUI107(tab,op='shop',choice,to){
  finally{busy103=false}
 }
 function prize108(icon){return `<div class="prize108" role="status">✧　${icon}　✧</div>`}
+async function hub109(op='hub',to='',tab=0){
+ if(busy103)return
+ const t=tr48,day=t('ภารกิจวันนี้','Daily tasks','每日任务'),rank=t('ค้นหาและอันดับ','Discover & rank','发现与排行'),title=tab?rank:day
+ if(op==='find'){
+ const input=document.getElementById('search109')
+ to=input.value.trim().toUpperCase()
+ if(!/^[A-F0-9]{12}$/.test(to)){input.reportValidity();return}
+ }
+ busy103=true
+ dlg.close();pop(title,'<span id="wait109">✧ … ✧</span>')
+ const mark=document.getElementById('wait109')
+ try{
+ const key=localStorage.getItem('ek.lights103')
+ if(!key)throw Error()
+ const id=hex102(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)))
+ const r=await fetch('/api/lights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,payload:{op,to}}),signal:AbortSignal.timeout(12000)})
+ if(!r.ok)throw Error()
+ const a=await r.json()
+ if(!mark.isConnected||!dlg.open)return
+ const has=(k,x)=>a.state.some(v=>v.kind===k&&(!x||x===v.dst))
+ const count=Object.values(a.todo).reduce((s,n)=>s+n,0)
+ let h='<section class="banner107 hub109">'+a.me+'　'+(tab?'♥ '+(a.result.find(x=>x.code===a.me)?.hearts??'—'):count+' / 3')+'</section>'
+ if(!tab){
+ const tasks=[['lamps','🏮 '+t('ปล่อยโคม 3 ดวง','Release 3 lanterns','放三盏灯'),'lights103()'],['party','🥂 '+t('จัดหรือร่วมงานเลี้ยง','Host or join a banquet','举办或参加宴会'),'court104()'],['gift','🌺 '+t('ส่งของขวัญให้เพื่อน','Send a gift','赠送礼物'),'court104()']]
+ h+='<small>'+t('ทำ 2 จาก 3 งาน รับ 5 เหรียญตลาด · เริ่มใหม่ 00:00 UTC','Finish 2 of 3 for 5 market coins · Resets 00:00 UTC','完成两项得5市币 · UTC零点重置')+'</small>'
+ h+=tasks.map(([k,label,go])=>btn(label+(a.todo[k]?' ✓':' ›'),go,!!a.todo[k])).join('')
+ if(op==='daily'&&a.changed)h+=prize108('✦ +5')
+ h+=btn(has('daily')?t('รับแล้ว','Claimed','已领取'):t('รับ 5 เหรียญ','Claim 5 coins','领取5市币'),"hub109('daily')",has('daily')||count<2)
+ }else{
+ const visible=has('public')
+ h+='<small>'+t('เปิดแสดงเพื่อให้คนอื่นเห็นรูป รหัส และยอดหัวใจในผลค้นหาและอันดับ','Opt in to show portrait, code and likes in discovery and rankings.','开启后展示头像、编号和点赞数')+'</small>'+
+ btn(visible?t('ซ่อนตำหนัก','Hide residence','隐藏宫殿'):t('เปิดแสดงตำหนัก','List my residence','公开宫殿'),visible?"hub109('hide','',1)":"hub109('publish','',1)")+
+ '<input id="search109" required pattern="[0-9A-Fa-f]{12}" maxlength="12" placeholder="'+t('รหัสเพื่อน 12 ตัว','12-character code','12位好友码')+'">'+btn(t('ค้นหา','Search','查找'),"hub109('find','',1)")
+ const cards=(arr,order=false)=>arr.map((p,i)=>'<div class="guest109"><span class="avatar105" style="background-position:'+(p.face%4*100/3)+'% '+Math.floor(p.face/4)*100/3+'%"></span><b>'+(order?(i+1)+' · ':'')+p.code+'<br>♥ '+p.hearts+'</b>'+(p.code===a.me?'✧':has('friend',p.code)?btn(t('สหาย','Friends','好友'),'court104()'):btn(t('เพิ่ม','Add','添加'),"court104(2,'"+p.code+"')"))+'</div>').join('')
+ const empty=t('ยังไม่มีตำหนักที่เปิดแสดง','No listed residences yet','暂无公开宫殿')
+ if(op==='find')h+=cards(a.result)||t('ไม่พบรหัสสาธารณะ','Public code not found','未找到公开编号')
+ h+='<h4 class="gold108">'+t('แนะนำเพื่อน','Suggested friends','推荐好友')+'</h4>'+(cards(a.suggest)||empty)+'<h4 class="gold108">'+t('ตำหนักยอดนิยม','Popular residences','人气宫殿')+'</h4><small>'+t('ชื่นชมได้วันละครั้งต่อเพื่อน · เริ่มใหม่วันจันทร์ UTC','One like per friend daily · Monday UTC reset','每日每位好友一次 · 周一 UTC 重置')+'</small>'+(cards(a.top,true)||'—')
+ }
+ dlg.close()
+ pop(title,op==='like'?(a.changed?t('ส่งหัวใจแล้ว','Liked','已点赞'):t('ชื่นชมแล้วหรือไม่ได้เป็นเพื่อน','Already liked or not friends','已点赞或非好友')):'',h+btn(tab?day:rank,tab?'hub109()':"hub109('hub','',1)")+btn('🏮 '+t('กลับวังออนไลน์','Online palace','线上宫廷'),'lights103()'))
+ }catch{if(mark.isConnected&&dlg.open){dlg.close();pop(title,t('ตรวจรหัสหรือการเชื่อมต่อ','Check code or connection','请检查编号或连接'),btn('↻','lights103()'))}}
+ finally{busy103=false}
+}

@@ -867,3 +867,14 @@ main.titleMode .throne>.portal101{order:3}
 .piece108 small{display:block}
 .prize108{font-size:22px;text-shadow:0 0 9px gold}
 @media(prefers-reduced-motion:no-preference){.prize108{animation:award108 .8s both}@keyframes award108{from{transform:translateY(12px) scale(.65);opacity:0}65%{transform:scale(1.06);box-shadow:0 0 20px #ffbe57}}}
+.hub109{background-image:linear-gradient(transparent,#210413fa),url(grounds.webp)}
+.guest109{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:5px;padding:5px;border-bottom:1px solid #a87c4a;font-size:clamp(12px,3vw,16px);overflow-wrap:anywhere}
+.guest109 button{width:auto;min-height:44px;padding:6px}
+#search109{width:100%;padding:10px;font:16px monospace;text-align:center;background:#fff2dd;color:#49101b;border-radius:10px;border:1px solid #ce965c}
+dialog:has(.menu108,.hub109,.shelf108,.banner107){width:min(94vw,560px);max-width:94vw;max-height:90dvh;padding:clamp(9px,2vw,18px);overflow-y:auto;overflow-wrap:anywhere}
+.menu108 .pair106{gap:6px;margin:4px 0}
+.menu108 .pair106 button{margin:0;white-space:normal;line-height:1.4;min-height:48px}
+.menu108 button:before{content:'✧';display:inline-block;color:#ffda87;margin-right:4px;text-shadow:0 0 7px #ffaf3e}
+@media(max-width:360px){.menu108 button:before{display:none}.guest109 .avatar105{width:24px}.guest109 button{font-size:12px}}
+@media(min-width:700px){.hall108,.hub109{padding-top:155px}.menu108 .pair106 button{min-height:54px}}
+@media(max-height:480px){.hall108,.hub109{padding-top:32px}}

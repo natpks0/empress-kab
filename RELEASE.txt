@@ -1,4 +1,4 @@
-EMPRESS KAB v10.8.0
+EMPRESS KAB v10.9.0
 Open index.html through a static web server. For itch.io upload the ZIP as an HTML game with index.html at the archive root. The ZIP is a game build, not a backup of player saves. Export your slot through Settings before moving to another site or browser.
 
 Previous v10.0 release checks (Node VM, simulated DOM and storage)
@@ -10,10 +10,11 @@ Previous v10.0 release checks (Node VM, simulated DOM and storage)
 Outstanding checks
 Actual mobile and desktop browser layout, audible mix, system storage behavior, and itch.io embed have not been verified on devices. Independent commercial rights clearance is outstanding.
 
-10.8.0 Manual guest transfers on the official site only. Encrypted copies expire after 24 hours and are purged on subsequent uploads. Keep your code private. Local and file saves work independently.
+10.9.0 Manual guest transfers on the official site only. Encrypted copies expire after 24 hours and are purged on subsequent uploads. Keep your code private. Local and file saves work independently.
 Weekly festival and guest rankings on official site only. Three lanterns per day per browser. No cash or inventory rewards.
 Festival > Friends. Mutual friends exchange one peony per UTC day. Collect a weekly emblem at 100 community lights. Browser-specific, separate from story saves.
 10.5 Guest portraits, room themes, recent activity, gift selection and six-seat daily banquets. Visit a hosting friend to join.
 Weekly community contest with 24 presets, daily votes, two fixed clans and three contested sites. Online activities on official site only.
 Guest market: 30 opening coins, 10 per item. Last-week fashion or march participation reward 20. Profile totals record lifetime gifts. Market inventory tracks available items. Mail uses preset greetings.
 Lobby, local inbox count, 30 trades by listing ID, permanent decor for first received gifts and reward animation.
+Public discovery is optional. Daily tasks pay 5 market coins at 2 of 3. Like each friend once per UTC day. Weekly leaderboard resets on Monday UTC.
