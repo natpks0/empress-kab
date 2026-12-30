@@ -817,3 +817,8 @@ main.titleMode .throne>.portal101{order:3}
 @media(prefers-reduced-motion:no-preference){.titleMode.moving .glints101{animation:glow101 12s ease-in-out alternate infinite}}
 @keyframes glow101{0%{opacity:.2;background-position:0 0,0 0,40px 30px}100%{opacity:.95;background-position:0 0,20px -97px,5px -105px}}
 #code102,#secret102{box-sizing:border-box;width:100%;padding:12px 4px;margin:8px 0;background:#fff0d8;color:#481521;border:1px solid #ddac67;border-radius:8px;text-align:center;font:clamp(11px,3.45vw,16px) monospace}details>summary{min-height:44px;display:flex;align-items:center;justify-content:center;position:static}
+.fest103{background:linear-gradient(transparent,#290714ef),url(moon.webp) center 40%/cover;border:1px solid #e3ae63;border-radius:14px;color:#ffe9a7;padding:85px 14px 12px;text-align:center;position:relative;overflow:hidden}
+.fest103 progress{display:block;width:100%;accent-color:#ec4773}
+.fest103 i{position:absolute;left:44%;font-size:32px;animation:rise103 2s both}
+@keyframes rise103{to{transform:translate(16px,-115px);opacity:0}}
+.row103{display:flex;justify-content:space-between;padding:5px;border-top:1px solid #daad6066}

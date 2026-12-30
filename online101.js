@@ -48,3 +48,31 @@ async function copy102(b){
  const el=document.querySelector('#secret102');el.select()
  try{await navigator.clipboard.writeText(el.value);b.textContent='✓'}catch{el.focus();el.select()}
 }
+function lightBtn103(){
+ return enabled101?btn('🏮 '+tr48('เทศกาลโคมไฟ · ออนไลน์','Lantern Festival · Online','线上灯会'),'lights103()'):''
+}
+let busy103=false
+async function lights103(send=false){
+ if(busy103)return
+ const t=tr48,title=t('เทศกาลโคมไฟ','Lantern Festival','灯会')
+ busy103=true
+ dlg.close();pop(title,'<span id="wait103">✧ … ✧</span>')
+ const mark=document.getElementById('wait103')
+ try{
+ let key=localStorage.getItem('ek.lights103')
+ if(!key){key=hex102(crypto.getRandomValues(new Uint8Array(32)));localStorage.setItem('ek.lights103',key)}
+ const id=hex102(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)))
+ const r=await fetch('/api/lights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,payload:send?'light':'view'}),signal:AbortSignal.timeout(12000)})
+ if(!r.ok)throw Error()
+ const a=await r.json(),used=a.used||0,total=a.total||0
+ if(!dlg.open||!mark.isConnected)return
+ const rows=a.top.map((x,i)=>'<div class="row103"><b>0'+(i+1)+'　✧ '+x.alias+'</b><span>'+x.score+' 🏮</span></div>').join('')
+ dlg.close()
+ pop(title,t('รวมพลังทั้งวัง','Community goal','全服目标')+' · '+a.players+' '+t('คน','players','人'),
+ '<section class="fest103">'+(a.added?'<i>🏮</i>':'')+'<strong>'+total+' / 100 '+(total>=100?'✦':'')+'</strong><progress max="100" value="'+total+'"></progress></section>'+
+ '<section class="desk101">Guest '+a.alias+' · '+t('ของฉัน','Mine','我的')+' '+(a.score||0)+'<small>'+t('อันดับสัปดาห์นี้ · เริ่มใหม่วันจันทร์ UTC','Weekly top 5 · Monday UTC reset','本周前五 · 周一 UTC 重置')+'</small>'+rows+'</section>'+
+ btn('🏮 '+t('ปล่อยโคม','Release','放灯')+' · '+used+'/3','lights103(true)',used>=3)+
+ '<small>'+t('วันละ 3 โคมต่อเบราว์เซอร์ · รีเซ็ต 00:00 UTC · แสดงรหัส Guest และคะแนนเมื่อร่วมกิจกรรม','3 per browser daily at 00:00 UTC · Joining displays guest ID and score','每个浏览器每日3盏 · UTC零点重置 · 参与后显示访客编号和分数')+'</small>'+btn('↻ '+t('อัปเดตอันดับ','Refresh','刷新'),'lights103()'))
+ }catch{if(dlg.open&&mark.isConnected){dlg.close();pop(title,t('เชื่อมต่อไม่ได้ ลองตรวจยอดอีกครั้ง','Unable to connect. Check totals again.','连接失败，请刷新'),btn('↻','lights103()'))}}
+ finally{busy103=false}
+}
