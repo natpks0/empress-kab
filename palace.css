@@ -957,3 +957,8 @@ dialog .city112 button.npc115{width:15%;aspect-ratio:1;min-height:0;padding:0;bo
 .jewel118{display:inline-block;position:relative;width:100%;height:100%}
 .guest116 .jewel118{width:38px;height:38px}
 .jewel118>b{position:absolute;right:-5px;bottom:-4px;background:#890f40;color:#ffda92;border:1px solid;border-radius:50%;font:16px/19px serif;width:19px;text-align:center}
+.bond119,.toast119{display:grid;gap:6px;margin:8px 0;border-radius:14px;padding:10px;background:linear-gradient(125deg,#651e38,#361126);border:1px solid #d59661;color:#ffdea1}
+.bond119 progress{width:100%;height:10px;accent-color:#f393b0}
+.room104.pearl119 .avatar105,.room104.gold119 .avatar105{border-radius:50%;outline:3px double #fff4df;box-shadow:0 0 0 5px #a3c6d1,0 0 18px 7px #c1f6ffac}
+.room104.gold119 .avatar105{outline:4px double #ffdf7f;box-shadow:0 0 0 6px #a54d1a,0 0 20px 9px #ffad3fbb}
+.room104 strong{display:block;color:#fff0bc;text-shadow:0 2px 4px #36000c;margin-top:9px}
