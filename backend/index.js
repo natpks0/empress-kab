@@ -36,8 +36,9 @@ async function lights(db,sql,id,action,now){
  const [all,me,top]=results.slice(-3)
  return reply(200,{alias,...all.results[0],...me.results[0],top:top.results,added:action==='light'&&results[1].meta.changes===1})
 }
-async function social(db,q,id,{op,to='',face,room,gift=0},day,week){
+async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  const me=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id)))).slice(0,6).map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()
+ if(['season','enter','vote','clan','march'].includes(op))return season106(db,q,me,day,week,op,choice)
  const jobs=[q("INSERT OR IGNORE INTO palace_social VALUES(?,?,'home',0)",me,me)]
  const seen=Date.now()
  if(op==='style'&&(!Number.isInteger(face)||face<0||face>15||!Number.isInteger(room)||room<0||room>2))return reply(400)
@@ -65,4 +66,27 @@ async function social(db,q,id,{op,to='',face,room,gift=0},day,week){
  q("SELECT code,face,room,seen>=? recent,EXISTS(SELECT 1 FROM palace_social WHERE src=code AND dst=code AND kind='party' AND stamp=?) hosting FROM hosts WHERE code=? OR code IN (SELECT dst FROM palace_social WHERE src=? AND kind='friend' INTERSECT SELECT src FROM palace_social WHERE dst=? AND kind='friend')",seen-300000,day,me,me,me),
  q("SELECT coalesce(face,0) face,src=? mine FROM palace_social LEFT JOIN hosts ON code=src WHERE dst=? AND kind='party' AND stamp=? ORDER BY src=dst DESC,src",me,guest,day)])
  return reply(200,{me,guest,profiles:profiles.results,seats:seats.results,changed:mutation&&!!res[1].meta.changes,friends,requests:edges.results.filter(x=>x.dst===me&&!friends.includes(x.src)).map(x=>x.src),pending:edges.results.filter(x=>x.src===me&&!friends.includes(x.dst)).map(x=>x.dst),...flowers.results[0],...badges.results[0],sent:sent.results.map(x=>x.dst),stats:stats.results[0]})
+}
+async function season106(db,q,me,day,week,op,v){
+ const jobs=[]
+ if(op==='clan'||op==='enter'){
+ if(!Number.isInteger(v)||v<0||v>=(op==='clan'?2:24))return reply(400)
+ jobs.push(q('INSERT OR IGNORE INTO seasons VALUES(?,?,?,?)',week,op,me,String(v)))
+ }
+ if(op==='vote'){
+ if(typeof v!=='string'||!/^[A-F0-9]{12}$/.test(v)||v===me)return reply(400)
+ jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'vote',?,player FROM seasons WHERE period=? AND kind='enter' AND player=?",day,me,week,v))
+ }
+ if(op==='march'){
+ if(![0,1,2].includes(v))return reply(400)
+ jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'march',?,choice||? FROM seasons WHERE period=? AND kind='clan' AND player=?",day,me,String(v),week,me))
+ }
+ jobs.push(q("SELECT kind,choice FROM seasons WHERE player=? AND ((period=? AND kind IN ('enter','clan')) OR (period=? AND kind IN ('vote','march')))",me,week,day),
+ q("SELECT e.player,e.choice,coalesce(v.points,0) points FROM seasons e LEFT JOIN (SELECT choice,count(*) points FROM seasons WHERE kind='vote' AND period>=? GROUP BY choice) v ON v.choice=e.player WHERE e.kind='enter' AND e.period=? ORDER BY points DESC,e.player LIMIT 20",week,week),
+ q("SELECT player,choice FROM seasons WHERE kind='enter' AND period=? AND player<>? ORDER BY random() LIMIT 4",week,me),
+ q("SELECT choice,count(*) points FROM seasons WHERE kind='march' AND period>=? GROUP BY choice",week),
+ q("SELECT choice,count(*) members FROM seasons WHERE kind='clan' AND period=? GROUP BY choice",week))
+ const rows=await db.batch(jobs)
+ const [mine,top,ballot,war,teams]=rows.slice(-5).map(r=>r.results)
+ return reply(200,{me,mine:Object.fromEntries(mine.map(x=>[x.kind,x.choice])),top,ballot,war,teams,changed:jobs.length>5&&!!rows[0].meta.changes})
 }
