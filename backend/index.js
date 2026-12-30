@@ -40,6 +40,20 @@ async function lights(db,sql,id,action,now){
 }
 async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  const me=await code108(id)
+ if(op==='visitors'){
+ const now=Date.now()
+ const [rows]=await db.batch([q("SELECT p.src code,coalesce(h.face,0) face,p.stamp-? ttl FROM palace_social p LEFT JOIN hosts h ON h.code=p.src WHERE p.kind='plaza' AND p.src<>? AND p.stamp>? ORDER BY p.stamp DESC LIMIT 3",now,me,now)])
+ return reply(200,{guests:rows.results})
+ }
+ if(op==='greet'){
+ if(typeof to!=='string'||!/^[0-9A-F]{12}$/.test(to)||to===me||![0,1,2].includes(choice))return reply(400)
+ const both="EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND kind='friend') AND EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND kind='friend')"
+ const wave="EXISTS(SELECT 1 FROM palace_social WHERE src=? AND dst=? AND kind IN ('wave0','wave1','wave2') AND stamp=?)"
+ const result=await db.batch([
+ q("INSERT OR IGNORE INTO palace_social SELECT ?,?,?,? WHERE "+both+" AND NOT "+wave,me,to,'wave'+choice,day,me,to,to,me,me,to,day),
+ ...[me,to].map(code=>q("INSERT OR IGNORE INTO seasons SELECT ?,'duet',?,'1' WHERE "+both+" AND "+wave+" AND "+wave,day,code,me,to,to,me,me,to,day,to,me,day))])
+ return reply(200,{changed:!!result[0].meta.changes})
+ }
  if(op==='plaza'){
  const now=Date.now(),jobs=[q("DELETE FROM palace_social WHERE kind='plaza' AND stamp<=?",now)]
  if(choice===1){
@@ -53,8 +67,16 @@ async function social(db,q,id,{op,to='',face,room,gift=0,choice},day,week){
  FROM palace_social p LEFT JOIN hosts h ON h.code=p.src
  WHERE p.kind='plaza' AND p.src<>? AND p.stamp>? ORDER BY (sent AND incoming) DESC,p.stamp DESC LIMIT 12`,me,me,me,now),
  q("SELECT EXISTS(SELECT 1 FROM palace_social WHERE kind='plaza' AND src=? AND stamp>?) visible,coalesce(sum(n),0) total,coalesce(sum(CASE WHEN guest=? AND day=? THEN n ELSE 0 END),0) used FROM lights WHERE day>=?",me,now,id,day,week))
- const [guests,stats]=(await db.batch(jobs)).slice(-2)
- return reply(200,{guests:guests.results,...stats.results[0]})
+ jobs.push(q(`SELECT f.dst code,coalesce(h.face,0) face,
+ (SELECT kind FROM palace_social WHERE src=f.src AND dst=f.dst AND stamp=? AND kind IN ('wave0','wave1','wave2')) outgoing,
+ (SELECT kind FROM palace_social WHERE src=f.dst AND dst=f.src AND stamp=? AND kind IN ('wave0','wave1','wave2')) received
+ FROM palace_social f LEFT JOIN hosts h ON h.code=f.dst WHERE f.src=? AND f.kind='friend'
+ AND EXISTS(SELECT 1 FROM palace_social WHERE src=f.dst AND dst=f.src AND kind='friend')
+ ORDER BY received IS NOT NULL DESC,f.dst`,day,day,me),
+ q("SELECT 1 FROM seasons WHERE player=? AND period=? AND kind='duet'",me,day))
+ const [guests,stats,pals,award]=(await db.batch(jobs)).slice(-4)
+ return reply(200,{guests:guests.results,pals:pals.results,duet:!!award.results.length,...stats.results[0]})
+
  }
  if(op==='travel'||op==='unlockBox'||op==='star'){
  if(!Number.isInteger(choice)||choice<0||choice>=(op==='travel'?5:3))return reply(400)
@@ -199,7 +221,7 @@ async function league111(db,q,me,day,week,op,to,choice){
  if(op==='rankBonus')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'rankBonus',?,'15' FROM ("+prior+") WHERE place<=10",week,me,...args))
  if(op==='teamBonus')jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'teamBonus',?,'5' FROM seasons WHERE kind='tribute' AND period>=? AND choice IN (SELECT choice FROM seasons WHERE kind='tribute' AND period>=? AND player=?) GROUP BY choice HAVING count(*)>=6 AND count(DISTINCT player)>=2",week,me,week,week,me))
  const mutual="SELECT dst FROM palace_social WHERE src=? AND kind='friend' INTERSECT SELECT src FROM palace_social WHERE dst=? AND kind='friend'"
- const purse="SELECT count(*)-(SELECT coalesce(sum(CAST(choice AS INTEGER)),0) FROM seasons WHERE player=? AND kind='decor') balance FROM seasons WHERE player=? AND kind IN ('tribute','secret','star')"
+ const purse="SELECT count(*)-(SELECT coalesce(sum(CAST(choice AS INTEGER)),0) FROM seasons WHERE player=? AND kind='decor') balance FROM seasons WHERE player=? AND kind IN ('tribute','secret','star','duet')"
  if(op==='exchange'){
  if(![1,2,3].includes(choice))return reply(400)
  jobs.push(q("INSERT OR IGNORE INTO seasons SELECT ?,'decor',?,? FROM ("+purse+") WHERE balance>=?",choice,me,String(choice),me,me,choice))

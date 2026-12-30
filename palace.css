@@ -940,3 +940,14 @@ dialog .city112 button.npc115{width:15%;aspect-ratio:1;min-height:0;padding:0;bo
 .guest116 button{width:auto;max-width:32vw;font-size:13px;margin:0;padding:6px;white-space:normal}
 .lantern116{display:block;background:radial-gradient(ellipse at top,#983938,#370f1e);color:#ffe4ae;border:1px solid #dca75f;border-radius:16px;padding:12px}
 .lantern116 progress{display:block;width:100%;accent-color:#f6af40;margin:6px auto}
+#visitors117{position:absolute;inset:2% 0 auto;display:flex;justify-content:center;gap:5%;pointer-events:none;z-index:4}
+#visitors117 button{position:relative;inset:auto;pointer-events:auto;width:14%;aspect-ratio:1;min-height:0;border-radius:100%;border:2px solid #95ffce;padding:0;box-shadow:0 0 9px #50edbf}
+#visitors117 .avatar105{display:block;width:100%;height:100%;margin:0;border-radius:100%}
+.duet117{background:#400e20;border:1px solid #d8a955;border-radius:12px;padding:10px;color:#ffe4ae;margin:8px auto}
+.duet117 summary{cursor:pointer;font-weight:bold;padding:5px}
+.pal117{border-top:1px solid #bc8b5455;padding:6px;font:14px monospace}
+.pal117 button{width:46px;min-height:44px;margin:4px;padding:4px;font-size:20px}
+.float117{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.float117 span{position:absolute;top:100%;font-size:26px;animation:rise117 4s ease-out both}
+@keyframes rise117{0%{transform:translateY(0);opacity:0}15%,70%{opacity:1}100%{transform:translate(12px,-105vh);opacity:0}}
+@media(prefers-reduced-motion:reduce){.float117{display:none}}
